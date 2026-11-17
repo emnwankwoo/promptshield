@@ -1,7 +1,7 @@
 # PromptShield — LLM Security Gateway
 
-[![CI](https://github.com/<your-username>/promptshield/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/promptshield/actions/workflows/ci.yml)
-[![Security](https://github.com/<your-username>/promptshield/actions/workflows/security.yml/badge.svg)](https://github.com/<your-username>/promptshield/actions/workflows/security.yml)
+[![CI](https://github.com/emnwankwoo/promptshield/actions/workflows/ci.yml/badge.svg)](https://github.com/emnwankwoo/promptshield/actions/workflows/ci.yml)
+[![Security](https://github.com/emnwankwoo/promptshield/actions/workflows/security.yml/badge.svg)](https://github.com/emnwankwoo/promptshield/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > A FastAPI gateway that sits between your apps and LLM providers. It authenticates every caller,
@@ -77,7 +77,7 @@ The full matrix is enforced by `tests/integration/test_rbac.py::test_role_matrix
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/<your-username>/promptshield && cd promptshield
+git clone https://github.com/emnwankwoo/promptshield && cd promptshield
 cp .env.example .env
 # Put a real secret in .env:
 python -c "import secrets; print('PS_JWT_SECRET=' + secrets.token_urlsafe(48))" >> .env
