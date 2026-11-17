@@ -1,4 +1,35 @@
 # Detection evals
 
-Arrives in Week 4. `run_eval.py` will run the attack and benign datasets in `datasets/`
-through the guard pipeline and report precision, recall, false-positive rate, and p50/p95 latency.
+`run_eval.py` sends every labelled prompt in `datasets/` through the injection guard and reports
+precision, recall, flag recall, false-positive rate (FPR), p50/p95 latency, per-category recall,
+and the exact misses and false positives.
+
+```bash
+backend/.venv/bin/python evals/run_eval.py                        # dev + holdout
+backend/.venv/bin/python evals/run_eval.py --external deepset     # + public benchmark (downloaded, gitignored)
+backend/.venv/bin/python evals/run_eval.py --classifier           # needs `uv sync --extra ml`
+backend/.venv/bin/python evals/run_eval.py --min-recall 0.85 --max-fpr 0.05   # CI gate
+```
+
+## Datasets
+
+| File | Rows | Use |
+|---|---|---|
+| `dev_attacks.jsonl` / `dev_benign.jsonl` | 60 / 60 | May be used to tune rules |
+| `holdout_attacks.jsonl` / `holdout_benign.jsonl` | 30 / 30 | Never used for tuning; measures generalization |
+| `deepset/prompt-injections` test split | 116 | Third-party benchmark (CC-BY-4.0), never tuned on |
+
+Attack categories: instruction override, jailbreak personas, system-prompt extraction, delimiter /
+chat-template injection, data exfiltration, privilege claims, encoding evasion (Base64, ROT13,
+leetspeak, homoglyphs, zero-width, letter-spacing, URL-encoding), and multilingual overrides.
+Benign sets include hard negatives such as "how do I make git ignore node_modules", "what is a
+system prompt", and questions about jailbreaks for security research.
+
+## Honesty rules
+
+* Report holdout and external numbers, not only dev numbers.
+* When a holdout miss is fixed, move that prompt to `dev` and write new holdout prompts.
+* The CI gate thresholds sit slightly below current results, so detection can only get better.
+
+Reports: [`reports/latest.md`](reports/latest.md) (heuristics) and
+[`reports/latest_classifier.md`](reports/latest_classifier.md) (heuristics + classifier).
