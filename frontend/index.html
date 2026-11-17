@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- No inline scripts or styles, so a strict CSP works (C-36). -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' http://localhost:8000; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" />
+  <title>PromptShield Dashboard</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <main>
+    <h1>PromptShield</h1>
+
+    <form id="login-form" autocomplete="on">
+      <label>Email <input id="email" type="email" required autocomplete="username" /></label>
+      <label>Password <input id="password" type="password" required minlength="12" autocomplete="current-password" /></label>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <section id="session" hidden>
+      <p>Signed in as <strong id="who"></strong> (<span id="role"></span>)</p>
+      <button id="logout" type="button">Sign out</button>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

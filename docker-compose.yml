@@ -1,0 +1,36 @@
+# Local development stack. Never use these credentials outside your laptop.
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      PS_DATABASE_URL: postgresql+psycopg://promptshield:promptshield@db:5432/promptshield
+    ports:
+      - "127.0.0.1:8000:8000" # bind to localhost only
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: promptshield
+      POSTGRES_PASSWORD: promptshield
+      POSTGRES_DB: promptshield
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promptshield"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
