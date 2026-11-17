@@ -11,6 +11,16 @@ backend/.venv/bin/python evals/run_eval.py --classifier           # needs `uv sy
 backend/.venv/bin/python evals/run_eval.py --min-recall 0.85 --max-fpr 0.05   # CI gate
 ```
 
+## PII redaction eval
+
+```bash
+backend/.venv/bin/python evals/run_pii_eval.py --min-recall 0.95 --max-fpr 0.05
+```
+
+`datasets/pii.jsonl` has 27 texts with labelled PII and 20 PII-free texts full of look-alike numbers
+(versions, dates, ports, hashes). Nine fake credentials are generated at runtime. Report:
+[`reports/pii_latest.md`](reports/pii_latest.md).
+
 ## Datasets
 
 | File | Rows | Use |

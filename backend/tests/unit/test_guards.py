@@ -160,8 +160,11 @@ def test_policy_rejects_unknown_fields_and_bad_thresholds() -> None:
 
 # -- prompt builder -------------------------------------------------------------------------
 def test_prompt_builder_wraps_user_content_in_nonce_tags() -> None:
-    msgs, tag = build_messages("You are helpful.", [("user", "hi")])
+    built = build_messages("You are helpful.", [("user", "hi")])
+    msgs, tag = built.messages, built.tag
     assert msgs[0]["role"] == "system" and tag in msgs[0]["content"]
     assert msgs[1]["content"].startswith(f"<{tag}>")
-    _, tag2 = build_messages("x", [("user", "hi")])
-    assert tag != tag2  # attacker can't predict the closing tag
+    assert built.canary in built.system_text
+    other = build_messages("x", [("user", "hi")])
+    assert tag != other.tag  # attacker can't predict the closing tag
+    assert built.canary != other.canary  # fresh canary per request

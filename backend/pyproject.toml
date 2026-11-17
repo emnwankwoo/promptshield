@@ -14,6 +14,7 @@ dependencies = [
     "sqlalchemy>=2.0",
     "slowapi>=0.1.9",
     "regex>=2024.9",
+    "presidio-analyzer>=2.2.366",
 ]
 
 [project.optional-dependencies]
