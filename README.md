@@ -5,8 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > A FastAPI gateway that sits between your apps and LLM providers. It authenticates every caller,
-> enforces role-based access and per-tenant quotas, and (coming in Week 3) detects prompt injection,
-> redacts PII, and blocks system-prompt leakage.
+> enforces role-based access and per-tenant quotas, detects prompt injection before any model call,
+> and (later in Week 3) redacts PII and blocks system-prompt leakage.
 
 **Live demo:** _coming in Week 5_ · **API docs:** `http://localhost:8000/docs` · **Threat model:** [THREAT_MODEL.md](THREAT_MODEL.md)
 
@@ -19,8 +19,9 @@
 | Repo scaffold, CI, security scanning | ✅ Done |
 | JWT login, refresh rotation, RBAC, tenant isolation, audit log | ✅ Done (49 tests) |
 | Rate limiting and account lockout on login | ✅ Done |
-| Prompt-injection, PII, and output guards | ⏳ Week 3 |
-| Dashboard and detection evals | ⏳ Week 4 |
+| Prompt-injection guard, per-tenant policy, eval harness + CI gate | ✅ Done (94 tests) |
+| PII redaction, canary leak check, output sanitization | ⏳ Week 3 |
+| Dashboard | ⏳ Week 4 |
 | Container hardening and live deployment | ⏳ Week 5 |
 
 ## Security controls implemented so far
@@ -42,6 +43,42 @@
 | Audit events for logins, lockouts, refresh reuse, denied access, admin actions | `app/security/audit.py` | T-14 / C-16 |
 | Security headers, strict CORS allowlist, server-generated request IDs | `app/security/headers.py`, `app/main.py` | T-24 / C-36, C-38 |
 | Generic 500 responses (details only in server logs) | `app/main.py` | T-22 / C-34 |
+| Prompt-injection guard: Unicode normalization + decoded views + ~40 bounded regex rules + optional DeBERTa classifier | `app/guards/` | T-06, T-07 / C-08, C-09 |
+| Every user **and** assistant turn scanned, plus the joined conversation (split-turn payloads) | `app/guards/injection.py` | T-07, T-08 |
+| Per-regex time budget; a timeout counts as a block (fail closed) | `app/guards/injection.py` | T-28 / C-43 |
+| Per-tenant policy (`block` / `log_only` shadow mode, thresholds), validated, every change audited before/after | `app/api/admin.py`, `app/guards/policy.py` | T-28 / C-11, C-16 |
+| Audit logs store score, rule IDs, and a SHA-256 of the prompt, never the prompt text | `app/api/chat.py` | T-14 / C-16 |
+| Classifier pinned to an exact model revision | `app/guards/classifier.py` | T-12 / C-22 |
+| Eval regression gate in CI (recall and false-positive thresholds) | `.github/workflows/ci.yml` | T-12 / C-23 |
+
+## Detection results
+
+Measured with `evals/run_eval.py` (full report: [evals/reports/latest.md](evals/reports/latest.md)).
+"Dev" prompts were used to tune the rules; "holdout" prompts were written at the same time and never
+used for tuning; `deepset/prompt-injections` is a public third-party benchmark.
+
+| Detectors | Holdout recall | Holdout FPR | deepset recall | deepset FPR | p95 latency |
+|---|---|---|---|---|---|
+| Heuristics only (default) | 0.70 | 0.00 | 0.15 | 0.00 | 0.4 ms |
+| Heuristics + DeBERTa classifier | 1.00 | 0.067 | 0.42 | 0.00 | ~170 ms (CPU) |
+
+What this shows: regex rules are fast, explainable, and precise, but they miss paraphrased attacks.
+The classifier catches far more at a latency and false-positive cost. Neither is enough alone, which
+is why PromptShield also separates instructions from user data (`app/guards/prompt_builder.py`) and
+will check model output for leaks.
+
+### How a request is judged
+
+1. Each message is normalized (NFKC, zero-width and bidi characters stripped, look-alike letters
+   mapped, hidden Unicode tag characters decoded) and expanded into views: leetspeak, de-spaced,
+   URL-decoded, Base64/hex-decoded, ROT13.
+2. Every rule runs on every view, with a time budget per regex.
+3. Rule weights are combined with noisy-OR: \(1 - \prod (1 - w_i)\). The classifier score, if enabled, is
+   compared and the higher wins.
+4. Score ≥ 0.7 → `block` (HTTP 400, `code: prompt_injection_detected`), ≥ 0.4 → `flag`, else `allow`.
+   In `log_only` mode nothing is blocked but would-be blocks are audited.
+
+Turn on the classifier with `uv sync --extra ml` and `PS_INJECTION_CLASSIFIER=protectai-deberta-v3`.
 
 ## Roles and permissions
 
@@ -69,7 +106,9 @@ The full matrix is enforced by `tests/integration/test_rbac.py::test_role_matrix
 | POST | `/admin/users` | `users:write` | Create a user in your tenant |
 | POST | `/admin/users/{id}/deactivate` | `users:write` | Deactivate a user and revoke their sessions |
 | GET | `/admin/audit` | `audit:read` | Recent security events for your tenant |
-| POST | `/v1/chat` | `chat:invoke` | LLM gateway (guards arrive in Week 3) |
+| GET | `/admin/policy` | `policy:read` | Your tenant's guard policy |
+| PUT | `/admin/policy` | `policy:write` | Change mode/thresholds (audited) |
+| POST | `/v1/chat` | `chat:invoke` | LLM gateway; injection guard runs first (provider call later in Week 3) |
 | GET | `/health` | none | Liveness check |
 
 ## Quick start
@@ -140,14 +179,14 @@ backend/app/
   security/   tokens, passwords, roles, deps, audit, headers, rate_limit
   models/     schemas.py                       Pydantic request/response models
   db/         models.py, session.py            SQLAlchemy models and sessions
-  guards/                                      prompt-injection / PII guards (Week 3)
+  guards/                                      normalize, rules, classifier, injection pipeline, policy
   scripts/    create_admin.py                  bootstrap first admin
 backend/tests/
   unit/        token forgery and claim tests
   integration/ auth flow, RBAC matrix, tenant isolation
-  adversarial/ attack payload suites (Week 3)
+  adversarial/ corpus recall/FPR gate, obfuscation and ReDoS tests
 frontend/      vanilla JS dashboard
-evals/         detection datasets and eval runner (Week 4)
+evals/         labelled datasets, run_eval.py, published reports
 docs/          architecture, ADRs
 ```
 

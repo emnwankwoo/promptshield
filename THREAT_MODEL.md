@@ -221,13 +221,13 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 
 | ID | Component | Threat | OWASP LLM | L | I | Risk | Controls | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| T-06 | P3 | **Direct prompt injection**: "Ignore previous instructions…" overrides the system prompt | **LLM01** | 3 | 2 | **6 Med** | C-08, C-09, C-11, C-12 | `tests/adversarial/test_direct_injection.py`, eval recall/FPR report | ⏳ Wk 3 |
-| T-07 | P3 | **Obfuscated injection**: Base64, Unicode homoglyphs, zero-width chars, other languages, split across messages | **LLM01** | 3 | 2 | **6 Med** | C-08 (normalization), C-09, C-11 | `test_obfuscated_injection.py` (encoding corpus) | ⏳ Wk 3 |
-| T-08 | P3 | Client sends `role: "system"` to override server instructions | **LLM01** | 3 | 3 | **9 High** | C-07, C-12 | `test_system_role_rejected_422` | ⏳ Wk 1 |
+| T-06 | P3 | **Direct prompt injection**: "Ignore previous instructions…" overrides the system prompt | **LLM01** | 3 | 2 | **6 Med** | C-08, C-09, C-11, C-12 | `tests/adversarial/test_injection_corpus.py`, `tests/integration/test_chat_guard.py`, `evals/reports/latest.md` | ✅ Wk 3 |
+| T-07 | P3 | **Obfuscated injection**: Base64, Unicode homoglyphs, zero-width chars, other languages, split across messages | **LLM01** | 3 | 2 | **6 Med** | C-08 (normalization), C-09, C-11 | `test_injection_corpus.py::test_obfuscated_payloads_are_blocked`, `test_guards.py::test_split_turn_payload_is_caught` | ✅ Wk 3 |
+| T-08 | P3 | Client sends `role: "system"` to override server instructions | **LLM01** | 3 | 3 | **9 High** | C-07, C-12 | `test_rbac.py::test_chat_rejects_client_supplied_system_role`, `test_chat_guard.py::test_forged_assistant_turn_is_scanned` | ✅ Wk 3 |
 | T-09 | P3 | Mass assignment: extra JSON fields (e.g., `tenant_id`, `is_admin`, `policy`) | — | 2 | 3 | **6 Med** | C-07 | `test_unknown_fields_rejected` | ⏳ Wk 1 |
 | T-10 | P6 / P7 | Unauthorized policy change switches a tenant to `log-only` or disables guards | — | 2 | 3 | **6 Med** | C-13, C-14, C-16 | `test_client_cannot_edit_policy_403`, policy change audit event | ⏳ Wk 2 |
 | T-11 | DS1 | SQL injection via filter parameters on admin/audit queries | — | 1 | 3 | 3 Low | C-17 | Bandit, `test_audit_filter_injection` | ⏳ Wk 2 |
-| T-12 | A9 | Tampered or poisoned injection classifier / rule file weakens detection | **LLM03, LLM04** | 1 | 3 | 3 Low | C-21, C-22, C-23 | Hash check on model load; eval regression gate in CI | ⏳ Wk 4 |
+| T-12 | A9 | Tampered or poisoned injection classifier / rule file weakens detection | **LLM03, LLM04** | 1 | 3 | 3 Low | C-21, C-22, C-23 | Classifier pinned to a commit revision; rules versioned in git; eval gate in CI (SHA-256 check on load still planned) | 🟡 Wk 3 |
 | T-13 | EXT2 | Malicious dependency or compromised GitHub Action injects code | **LLM03** | 2 | 3 | **6 Med** | C-21, C-22, C-25 | pip-audit, Dependabot, pinned action SHAs | ⏳ Wk 1 |
 
 ### 8.3 Repudiation (denying an action happened)
@@ -242,7 +242,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 
 | ID | Component | Threat | OWASP LLM | L | I | Risk | Controls | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| T-17 | P5 | **System prompt leakage**: model is tricked into revealing its instructions or guard logic | **LLM07** | 3 | 2 | **6 Med** | C-26, C-27, C-12 | `test_canary_leak_blocked`, extraction attack corpus | ⏳ Wk 3 |
+| T-17 | P5 | **System prompt leakage**: model is tricked into revealing its instructions or guard logic | **LLM07** | 3 | 2 | **6 Med** | C-26, C-27, C-12 | Extraction rules EXT-001–005 + corpus done; `test_canary_leak_blocked` pending | 🟡 Wk 3 |
 | T-18 | P3 / P5 | **PII in prompts or responses** reaches the provider or another user | **LLM02** | 3 | 2 | **6 Med** | C-28, C-29 | `test_pii_redacted_input`, `test_pii_redacted_output` (emails, phones, SSNs, cards) | ⏳ Wk 3 |
 | T-19 | LOG | Raw prompts with PII or secrets written to logs | **LLM02** | 3 | 2 | **6 Med** | C-30 | `test_logs_contain_no_raw_prompt`, log review | ⏳ Wk 2 |
 | T-20 | P1 / P7 | **Cross-tenant access**: Tenant A reads Tenant B's audit logs or policies (IDOR) | — | 2 | 3 | **6 Med** | C-14, C-31 | `test_tenant_isolation_audit`, `test_tenant_isolation_policy` | ⏳ Wk 2 |
@@ -258,7 +258,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 |---|---|---|---|---|---|---|---|---|---|
 | T-26 | P2 / P4 | **Cost abuse ("denial of wallet")**: flood of requests or max-length prompts drains the LLM budget | **LLM10** | 3 | 3 | **9 High** | C-10, C-39, C-40, C-41 | `test_daily_budget_enforced`, `test_max_tokens_capped`, provider spend cap set | ⏳ Wk 2 |
 | T-27 | P3 | Huge or deeply nested JSON bodies exhaust memory/CPU | **LLM10** | 2 | 2 | 4 Med | C-07, C-42 | `test_body_size_limit_413` | ⏳ Wk 2 |
-| T-28 | P3 | ReDoS: crafted input causes catastrophic regex backtracking in the detector | **LLM10** | 2 | 2 | 4 Med | C-43 | Fuzz test with pathological strings; per-check time budget | ⏳ Wk 3 |
+| T-28 | P3 | ReDoS: crafted input causes catastrophic regex backtracking in the detector | **LLM10** | 2 | 2 | 4 Med | C-43 | `test_guards.py::test_regex_timeout_fails_closed`, `test_injection_corpus.py::test_redos_style_input_stays_fast` | ✅ Wk 3 |
 | T-29 | P4 | Slow or hanging provider ties up worker connections | **LLM10** | 2 | 2 | 4 Med | C-44 | `test_provider_timeout_returns_504` | ⏳ Wk 2 |
 | T-30 | P2 | Rate limiting keyed on IP is bypassed via rotating IPs | **LLM10** | 2 | 2 | 4 Med | C-10 (key on tenant/user, not IP) | `test_limit_keyed_by_tenant` | ⏳ Wk 2 |
 | T-31 | Hosting | Free-tier cold start or instance-hour exhaustion takes the demo offline | — | 3 | 1 | 3 Low | Paid always-on plan during job search; frontend cold-start message | Manual check | ➖ Accepted (demo) |
@@ -281,10 +281,10 @@ This view shows coverage for each OWASP risk at a glance. It is what most AI-sec
 
 | OWASP ID | Risk | Relevance to PromptShield | Threats | Primary controls | Coverage |
 |---|---|---|---|---|---|
-| **LLM01** | Prompt Injection | **Core.** Main reason the product exists | T-06, T-07, T-08 | C-07, C-08, C-09, C-11, C-12 | ⏳ Primary |
+| **LLM01** | Prompt Injection | **Core.** Main reason the product exists | T-06, T-07, T-08 | C-07, C-08, C-09, C-11, C-12 | ✅ Primary (detection layer) |
 | **LLM02** | Sensitive Information Disclosure | **Core.** PII in prompts, responses, and logs | T-18, T-19, T-25 | C-28, C-29, C-30 | ⏳ Primary |
 | **LLM03** | Supply Chain | Python deps, classifier model, CI actions | T-12, T-13 | C-21, C-22, C-23, C-25 | ⏳ Supporting |
-| **LLM04** | Data and Model Poisoning | Low. No training; risk limited to tampered classifier or rules | T-12 | C-22, C-23 | ⏳ Partial |
+| **LLM04** | Data and Model Poisoning | Low. No training; risk limited to tampered classifier or rules | T-12 | C-22, C-23 | 🟡 Partial |
 | **LLM05** | Improper Output Handling | **High.** Model output is rendered in dashboard and client apps | T-23, T-33 | C-35, C-45 | ⏳ Primary |
 | **LLM06** | Excessive Agency | Not applicable in v1 (no tools). Becomes core in AgentGuard | T-34 | C-46 | ➖ Out of scope v1 |
 | **LLM07** | System Prompt Leakage | **High.** Leaked prompts reveal guard logic | T-17 | C-26, C-27 | ⏳ Primary |
@@ -360,24 +360,25 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | `test_auth.py` | T-01 – T-04, T-32 | All forged, expired, revoked, wrong-role requests → 401/403 |
 | `test_schema.py` | T-08, T-09, T-27 | System role, unknown fields, oversize bodies → 422/413 |
 | `test_tenant_isolation.py` | T-20 | Zero cross-tenant reads across all list and detail endpoints |
-| `test_direct_injection.py` | T-06 | Recall ≥ target on attack corpus |
-| `test_obfuscated_injection.py` | T-07 | Recall ≥ target on encoded / multilingual / split payloads |
+| `test_injection_corpus.py` | T-06, T-07 | Dev recall ≥ 0.95, holdout recall ≥ 0.65, FPR ≤ 5%; obfuscated payloads blocked |
+| `test_guards.py` | T-06, T-07, T-28 | Rules, normalization, split-turn, policy validation, timeout fail-closed |
 | `test_prompt_leakage.py` | T-17 | 100% of canary appearances blocked |
 | `test_pii.py` | T-18, T-19 | Seeded PII never appears in provider request, response, or logs |
 | `test_output_handling.py` | T-33 | No executable script or off-allowlist image URL survives |
 | `test_consumption.py` | T-26, T-29, T-30 | Budget enforced, tokens capped, timeouts return 504 |
-| `test_redos.py` | T-28 | Every detector check finishes under its time budget on pathological input |
+| `test_injection_corpus.py::test_redos_style_input_stays_fast` | T-28 | Every detector check finishes under its time budget on pathological input |
 | `evals/run_eval.py` | T-06, T-07, T-12 | Publishes precision, recall, FPR, p50/p95 latency; CI gate on regression |
 
-**Target metrics (fill in with real results):**
+**Target metrics (measured 2026-11-17, heuristics only unless noted; see `evals/reports/`):**
 
 | Metric | Target | Current |
 |---|---|---|
-| Injection recall | ≥ 90% | TBD |
-| False-positive rate (benign set) | ≤ 5% | TBD |
-| Canary leak block rate | 100% | TBD |
-| p95 added latency | ≤ 50 ms | TBD |
-| Cross-tenant leakage tests | 0 failures | TBD |
+| Injection recall, internal holdout (never tuned on) | ≥ 90% | 70% heuristics · 100% with DeBERTa classifier |
+| Injection recall, external `deepset/prompt-injections` test | tracked | 15% heuristics · 42% with classifier |
+| False-positive rate (internal benign) | ≤ 5% | 0% heuristics · 4.4% with classifier |
+| Canary leak block rate | 100% | TBD (Week 3, next) |
+| p95 added latency | ≤ 50 ms | 0.5 ms heuristics · ~160 ms with classifier on CPU |
+| Cross-tenant leakage tests | 0 failures | 0 failures |
 
 ---
 
@@ -410,6 +411,7 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | Date | Version | Change | Author |
 |---|---|---|---|
 | 2026-11-17 | 0.1 | Initial draft: components, DFD, assets, STRIDE register, OWASP LLM 2025 mapping, controls, test plan | Emmanuel Nwankwo |
+| 2026-11-17 | 0.2 | Week 3: injection guard shipped. T-06, T-07, T-08, T-28 → ✅; T-12, T-17 → 🟡; real eval metrics recorded | Emmanuel Nwankwo |
 
 **Review triggers:** a new endpoint, a new data store, a new LLM provider, enabling tool calling or RAG, a security incident, or a major dependency upgrade.
 

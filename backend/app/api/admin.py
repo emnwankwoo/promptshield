@@ -9,6 +9,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db.models import AuditEvent, RefreshToken, User
 from app.db.session import DB
+from app.guards.policy import GuardPolicy
+from app.guards.store import get_policy, set_policy
 from app.models.schemas import AuditEventOut, UserCreate, UserOut
 from app.security import audit
 from app.security.deps import Principal, require_permissions
@@ -20,6 +22,8 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 CanReadUsers = Annotated[Principal, Depends(require_permissions(Permission.USERS_READ))]
 CanWriteUsers = Annotated[Principal, Depends(require_permissions(Permission.USERS_WRITE))]
 CanReadAudit = Annotated[Principal, Depends(require_permissions(Permission.AUDIT_READ))]
+CanReadPolicy = Annotated[Principal, Depends(require_permissions(Permission.POLICY_READ))]
+CanWritePolicy = Annotated[Principal, Depends(require_permissions(Permission.POLICY_WRITE))]
 
 
 @router.get("/users", response_model=list[UserOut])
@@ -91,3 +95,28 @@ def list_audit(
     if action:
         stmt = stmt.where(AuditEvent.action == action)  # bound parameter, not string SQL
     return list(db.scalars(stmt.order_by(AuditEvent.created_at.desc()).limit(limit)))
+
+
+@router.get("/policy", response_model=GuardPolicy)
+def read_policy(principal: CanReadPolicy, db: DB) -> GuardPolicy:
+    return get_policy(db, principal.tenant_id)
+
+
+@router.put("/policy", response_model=GuardPolicy)
+def update_policy(
+    body: GuardPolicy, request: Request, principal: CanWritePolicy, db: DB
+) -> GuardPolicy:
+    before = get_policy(db, principal.tenant_id)
+    set_policy(db, principal.tenant_id, body, updated_by=principal.user_id)
+    # Weakening a guard is a high-value attacker goal, so every change is audited
+    # with both versions (threat model T-28, C-16).
+    audit.record(
+        db,
+        request,
+        action="admin.policy_updated",
+        outcome="success",
+        user_id=principal.user_id,
+        tenant_id=principal.tenant_id,
+        detail={"before": before.model_dump(mode="json"), "after": body.model_dump(mode="json")},
+    )
+    return body

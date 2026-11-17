@@ -13,10 +13,15 @@ dependencies = [
     "python-multipart>=0.0.9",
     "sqlalchemy>=2.0",
     "slowapi>=0.1.9",
+    "regex>=2024.9",
 ]
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2"]
+ml = [
+    "torch>=2.4",
+    "transformers>=4.44",
+]
 
 [dependency-groups]
 dev = [
@@ -41,7 +46,10 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF"]
 ignore = ["B008"]  # FastAPI's Depends() in defaults is idiomatic
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]  # asserts and test passwords are fine in tests
+"tests/**" = ["S101", "S105", "S106", "RUF001", "RUF003"]  # asserts, test passwords, homoglyph payloads
+# Detection rules are long regexes and deliberately contain look-alike characters.
+"app/guards/**" = ["E501", "RUF001", "RUF002", "RUF003"]
+"../evals/**" = ["E501", "E402"]
 
 [tool.mypy]
 python_version = "3.12"

@@ -40,6 +40,10 @@ class Settings(BaseSettings):
 
     expose_docs: bool = True
 
+    # Prompt-injection guard (Week 3)
+    injection_classifier: Literal["none", "protectai-deberta-v3"] = "none"
+    guard_rule_timeout_ms: int = Field(default=50, ge=5, le=1000)
+
     @field_validator("jwt_secret")
     @classmethod
     def _secret_is_strong(cls, v: SecretStr) -> SecretStr:

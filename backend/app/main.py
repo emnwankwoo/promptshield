@@ -44,8 +44,9 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=s.allowed_origins,  # exact origins only; never "*" with credentials
         allow_credentials=True,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT"],
         allow_headers=["Authorization", "Content-Type", s.csrf_header_name],
+        expose_headers=["X-Request-ID", "X-PromptShield-Action"],
     )
     app.middleware("http")(security_headers_middleware)
 
