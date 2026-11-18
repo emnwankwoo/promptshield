@@ -32,7 +32,14 @@ REPORTS = ROOT / "reports"
 
 
 def synthetic_secrets() -> list[dict[str, object]]:
-    pem = "-----BEGIN " + "RSA PRIVATE KEY-----\n" + "MIIEpA" + "Q" * 60 + "\n-----END " + "RSA PRIVATE KEY-----"
+    pem = (
+        "-----BEGIN "
+        + "RSA PRIVATE KEY-----\n"
+        + "MIIEpA"
+        + "Q" * 60
+        + "\n-----END "
+        + "RSA PRIVATE KEY-----"
+    )
     samples = [
         "My OpenAI key " + "sk-proj-" + "T3stK3y" * 5 + " stopped working",
         "Anthropic: " + "sk-ant-api03-" + "q" * 40,
@@ -41,7 +48,13 @@ def synthetic_secrets() -> list[dict[str, object]]:
         "slack bot " + "xoxb-" + "1234567890-" + "abcdefghij",
         "Maps key " + "AIza" + "S" * 35,
         "stripe " + "sk_live_" + "4eC39HqLyjWDarjtT1zdp7dc",
-        "Bearer " + "eyJ" + "hbGciOiJIUzI1NiJ9" + ".eyJ" + "zdWIiOiIxMjM0NTY3ODkwIn0" + "." + "dozjgNryP4J3jVmNHl0w5N",
+        "Bearer "
+        + "eyJ"
+        + "hbGciOiJIUzI1NiJ9"
+        + ".eyJ"
+        + "zdWIiOiIxMjM0NTY3ODkwIn0"
+        + "."
+        + "dozjgNryP4J3jVmNHl0w5N",
         "Here is my key:\n" + pem,
     ]
     return [{"text": t, "entities": ["SECRET"]} for t in samples]
@@ -68,7 +81,9 @@ def main() -> int:
     lat: list[float] = []
     for row in rows:
         start = time.perf_counter()
-        out = redactor.redact(row["text"], entities, DEFAULT_POLICY.pii_score_threshold, PlaceholderVault())
+        out = redactor.redact(
+            row["text"], entities, DEFAULT_POLICY.pii_score_threshold, PlaceholderVault()
+        )
         lat.append((time.perf_counter() - start) * 1000)
         if not row["entities"]:
             negatives += 1
@@ -101,7 +116,11 @@ def main() -> int:
         "misses": misses,
         "false_positives": fps,
     }
-    print(json.dumps({k: v for k, v in result.items() if k not in ("misses", "false_positives")}, indent=2))
+    print(
+        json.dumps(
+            {k: v for k, v in result.items() if k not in ("misses", "false_positives")}, indent=2
+        )
+    )
 
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "pii_latest.json").write_text(json.dumps(result, indent=2), encoding="utf-8")

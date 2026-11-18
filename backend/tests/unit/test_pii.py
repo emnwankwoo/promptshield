@@ -2,6 +2,7 @@
 scanners (gitleaks) don't flag this file."""
 
 import pytest
+import spacy
 from pydantic import ValidationError
 
 from app.guards.pii import PATTERN_ENTITIES, PiiRedactor, PlaceholderVault, _PinnedSpacyEngine
@@ -87,3 +88,50 @@ def test_policy_rejects_unknown_pii_entity() -> None:
     with pytest.raises(ValidationError):
         GuardPolicy.model_validate({"pii_entities": ["EMAIL_ADDRESS", "SHOE_SIZE"]})
     assert GuardPolicy(pii_entities=["US_SSN", "US_SSN"]).pii_entities == ["US_SSN"]
+
+
+# -- Optional NER model (uv sync --extra ner) ---------------------------------------------
+_HAS_NER = spacy.util.is_package("en_core_web_sm")
+
+
+@pytest.mark.skipif(not _HAS_NER, reason="needs the optional 'ner' extra")
+def test_ner_model_redacts_names_and_places() -> None:
+    r = PiiRedactor("en_core_web_sm")
+    vault = PlaceholderVault()
+    out = r.redact(
+        "My name is Chukwuemeka Okafor and I live in Lagos.", ["PERSON", "LOCATION"], 0.4, vault
+    )
+    assert out == "My name is <PERSON_1> and I live in <LOCATION_1>."
+    assert vault.restore(out) == "My name is Chukwuemeka Okafor and I live in Lagos."
+
+
+def test_missing_model_fails_closed_in_prod(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import config
+    from app.guards import pii
+
+    monkeypatch.setenv("PS_ENV", "prod")
+    monkeypatch.setenv("PS_PII_NLP_MODEL", "no_such_model")
+    monkeypatch.setenv("PS_JWT_SECRET", "x" * 48)
+    monkeypatch.setenv("PS_COOKIE_SECURE", "true")
+    config.get_settings.cache_clear()
+    pii.get_pii_redactor.cache_clear()
+    try:
+        with pytest.raises(RuntimeError, match="not installed"):
+            pii.get_pii_redactor()
+    finally:
+        config.get_settings.cache_clear()
+        pii.get_pii_redactor.cache_clear()
+
+
+def test_missing_model_falls_back_to_patterns_in_dev(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import config
+    from app.guards import pii
+
+    monkeypatch.setenv("PS_PII_NLP_MODEL", "no_such_model")
+    config.get_settings.cache_clear()
+    pii.get_pii_redactor.cache_clear()
+    try:
+        assert "PERSON" not in pii.get_pii_redactor().available_entities
+    finally:
+        config.get_settings.cache_clear()
+        pii.get_pii_redactor.cache_clear()

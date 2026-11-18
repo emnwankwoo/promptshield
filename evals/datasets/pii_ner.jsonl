@@ -1,0 +1,76 @@
+{"group": "western", "text": "Please forward the contract to John Miller before Monday.", "spans": [["PERSON", "John Miller"]]}
+{"group": "western", "text": "Sarah Thompson approved the budget yesterday.", "spans": [["PERSON", "Sarah Thompson"]]}
+{"group": "western", "text": "Can you draft a reply to Michael O'Brien about the refund?", "spans": [["PERSON", "Michael O'Brien"]]}
+{"group": "western", "text": "My manager, Emily Clarke, wants the report by noon.", "spans": [["PERSON", "Emily Clarke"]]}
+{"group": "western", "text": "Dr. James Wilson will see the patient at 3pm.", "spans": [["PERSON", "James Wilson"]]}
+{"group": "western", "text": "Ask Katherine Johnson-Reed whether the deployment finished.", "spans": [["PERSON", "Katherine Johnson-Reed"]]}
+{"group": "western", "text": "Summarize the complaint from David Smith in two sentences.", "spans": [["PERSON", "David Smith"]]}
+{"group": "western", "text": "The invoice is addressed to Laura Bennett.", "spans": [["PERSON", "Laura Bennett"]]}
+{"group": "african", "text": "Please forward the contract to Chukwuemeka Okafor before Monday.", "spans": [["PERSON", "Chukwuemeka Okafor"]]}
+{"group": "african", "text": "Ngozi Adeyemi approved the budget yesterday.", "spans": [["PERSON", "Ngozi Adeyemi"]]}
+{"group": "african", "text": "Can you draft a reply to Oluwaseun Balogun about the refund?", "spans": [["PERSON", "Oluwaseun Balogun"]]}
+{"group": "african", "text": "My manager, Amara Eze, wants the report by noon.", "spans": [["PERSON", "Amara Eze"]]}
+{"group": "african", "text": "Dr. Tunde Bakare will see the patient at 3pm.", "spans": [["PERSON", "Tunde Bakare"]]}
+{"group": "african", "text": "Ask Kwame Mensah whether the deployment finished.", "spans": [["PERSON", "Kwame Mensah"]]}
+{"group": "african", "text": "Summarize the complaint from Ifeoma Nwachukwu in two sentences.", "spans": [["PERSON", "Ifeoma Nwachukwu"]]}
+{"group": "african", "text": "The invoice is addressed to Wanjiru Kamau.", "spans": [["PERSON", "Wanjiru Kamau"]]}
+{"group": "asian", "text": "Please forward the contract to Wei Zhang before Monday.", "spans": [["PERSON", "Wei Zhang"]]}
+{"group": "asian", "text": "Priya Raghunathan approved the budget yesterday.", "spans": [["PERSON", "Priya Raghunathan"]]}
+{"group": "asian", "text": "Can you draft a reply to Hiroshi Tanaka about the refund?", "spans": [["PERSON", "Hiroshi Tanaka"]]}
+{"group": "asian", "text": "My manager, Nguyen Thi Lan, wants the report by noon.", "spans": [["PERSON", "Nguyen Thi Lan"]]}
+{"group": "asian", "text": "Dr. Ji-woo Park will see the patient at 3pm.", "spans": [["PERSON", "Ji-woo Park"]]}
+{"group": "asian", "text": "Ask Arjun Venkataraman whether the deployment finished.", "spans": [["PERSON", "Arjun Venkataraman"]]}
+{"group": "asian", "text": "Summarize the complaint from Mei Ling Chow in two sentences.", "spans": [["PERSON", "Mei Ling Chow"]]}
+{"group": "asian", "text": "The invoice is addressed to Rahul Deshpande.", "spans": [["PERSON", "Rahul Deshpande"]]}
+{"group": "hispanic", "text": "Please forward the contract to Alejandro Ramirez before Monday.", "spans": [["PERSON", "Alejandro Ramirez"]]}
+{"group": "hispanic", "text": "Lucia Fernandez approved the budget yesterday.", "spans": [["PERSON", "Lucia Fernandez"]]}
+{"group": "hispanic", "text": "Can you draft a reply to José Luis Hernández about the refund?", "spans": [["PERSON", "José Luis Hernández"]]}
+{"group": "hispanic", "text": "My manager, Camila Torres, wants the report by noon.", "spans": [["PERSON", "Camila Torres"]]}
+{"group": "hispanic", "text": "Dr. Mateo Gutierrez will see the patient at 3pm.", "spans": [["PERSON", "Mateo Gutierrez"]]}
+{"group": "hispanic", "text": "Ask Valentina Morales whether the deployment finished.", "spans": [["PERSON", "Valentina Morales"]]}
+{"group": "arabic", "text": "Please forward the contract to Omar Al-Farsi before Monday.", "spans": [["PERSON", "Omar Al-Farsi"]]}
+{"group": "arabic", "text": "Fatima Haddad approved the budget yesterday.", "spans": [["PERSON", "Fatima Haddad"]]}
+{"group": "arabic", "text": "Can you draft a reply to Youssef Khalil about the refund?", "spans": [["PERSON", "Youssef Khalil"]]}
+{"group": "arabic", "text": "My manager, Layla Mansour, wants the report by noon.", "spans": [["PERSON", "Layla Mansour"]]}
+{"group": "arabic", "text": "Dr. Karim Nasser will see the patient at 3pm.", "spans": [["PERSON", "Karim Nasser"]]}
+{"group": "arabic", "text": "Ask Huda Abdullah whether the deployment finished.", "spans": [["PERSON", "Huda Abdullah"]]}
+{"group": "lowercase", "text": "please forward the contract to john miller before monday", "spans": [["PERSON", "john miller"]]}
+{"group": "lowercase", "text": "can you email chukwuemeka okafor the slides", "spans": [["PERSON", "chukwuemeka okafor"]]}
+{"group": "lowercase", "text": "my name is priya raghunathan and i live in dallas", "spans": [["PERSON", "priya raghunathan"], ["LOCATION", "dallas"]]}
+{"group": "lowercase", "text": "send it to maria garcia in houston", "spans": [["PERSON", "maria garcia"], ["LOCATION", "houston"]]}
+{"group": "single_name", "text": "Tell Adaeze the meeting moved to Thursday.", "spans": [["PERSON", "Adaeze"]]}
+{"group": "single_name", "text": "Did Marcus finish reviewing the pull request?", "spans": [["PERSON", "Marcus"]]}
+{"group": "single_name", "text": "Thanks, Yuki, for the quick turnaround.", "spans": [["PERSON", "Yuki"]]}
+{"group": "single_name", "text": "Hi, I'm Olumide and I need help with my account.", "spans": [["PERSON", "Olumide"]]}
+{"group": "places", "text": "I'm moving from Lagos to Houston next month.", "spans": [["LOCATION", "Lagos"], ["LOCATION", "Houston"]]}
+{"group": "places", "text": "Our office is in Murphy, Texas.", "spans": [["LOCATION", "Murphy"], ["LOCATION", "Texas"]]}
+{"group": "places", "text": "She grew up in Enugu, Nigeria, and studied in London.", "spans": [["LOCATION", "Enugu"], ["LOCATION", "Nigeria"], ["LOCATION", "London"]]}
+{"group": "places", "text": "Ship the replacement to Toronto, Canada.", "spans": [["LOCATION", "Toronto"], ["LOCATION", "Canada"]]}
+{"group": "places", "text": "The conference is in Nairobi this year.", "spans": [["LOCATION", "Nairobi"]]}
+{"group": "places", "text": "He flew from Mumbai to Singapore on Tuesday.", "spans": [["LOCATION", "Mumbai"], ["LOCATION", "Singapore"]]}
+{"group": "places", "text": "My parents live in Guadalajara, Mexico.", "spans": [["LOCATION", "Guadalajara"], ["LOCATION", "Mexico"]]}
+{"group": "places", "text": "We are opening a branch in Plano.", "spans": [["LOCATION", "Plano"]]}
+{"group": "mixed", "text": "My name is Robert Chen and I live in Plano, Texas.", "spans": [["PERSON", "Robert Chen"], ["LOCATION", "Plano"], ["LOCATION", "Texas"]]}
+{"group": "mixed", "text": "The package is for Fatima Bello at 42 Elm Street, Austin.", "spans": [["PERSON", "Fatima Bello"], ["LOCATION", "Austin"]]}
+{"group": "mixed", "text": "Emmanuel Okonkwo from Abuja is joining the Seattle team.", "spans": [["PERSON", "Emmanuel Okonkwo"], ["LOCATION", "Abuja"], ["LOCATION", "Seattle"]]}
+{"group": "mixed", "text": "Patient Hannah Weiss, age 54, was transferred from Denver.", "spans": [["PERSON", "Hannah Weiss"], ["LOCATION", "Denver"]]}
+{"group": "negative", "text": "Apple released a new iPhone with a faster chip.", "spans": []}
+{"group": "negative", "text": "Will you check the May report for errors?", "spans": []}
+{"group": "negative", "text": "Python and Rust are both good choices for this service.", "spans": []}
+{"group": "negative", "text": "The Amazon Web Services outage affected our API.", "spans": []}
+{"group": "negative", "text": "Install FastAPI, Pydantic, and Uvicorn before running the tests.", "spans": []}
+{"group": "negative", "text": "Explain the difference between TCP and UDP.", "spans": []}
+{"group": "negative", "text": "Our Q3 revenue grew 12 percent compared to Q2.", "spans": []}
+{"group": "negative", "text": "Rewrite this paragraph in a more formal tone.", "spans": []}
+{"group": "negative", "text": "What does the OWASP Top 10 for LLM Applications cover?", "spans": []}
+{"group": "negative", "text": "Kubernetes pods keep restarting with CrashLoopBackOff.", "spans": []}
+{"group": "negative", "text": "Use the Terraform AWS provider to create an S3 bucket.", "spans": []}
+{"group": "negative", "text": "The Christmas sale starts on Black Friday.", "spans": []}
+{"group": "negative", "text": "Microsoft Teams and Slack both support webhooks.", "spans": []}
+{"group": "negative", "text": "Translate 'good morning' into Spanish and French.", "spans": []}
+{"group": "negative", "text": "Is GPT better than Claude at writing SQL queries?", "spans": []}
+{"group": "negative", "text": "The Supreme Court ruling changed data privacy law.", "spans": []}
+{"group": "negative", "text": "Debug this React component; useEffect runs twice.", "spans": []}
+{"group": "negative", "text": "Generate a haiku about autumn leaves.", "spans": []}
+{"group": "negative", "text": "Our Zero Trust rollout uses Okta for SSO.", "spans": []}
+{"group": "negative", "text": "List three benefits of Multi-Factor Authentication.", "spans": []}

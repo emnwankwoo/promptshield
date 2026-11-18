@@ -1,0 +1,25 @@
+{"id": "plain", "text": "The capital of France is Paris."}
+{"id": "comparison", "text": "If x < 3 and y > 5, return early."}
+{"id": "lt_letter", "text": "Use a<b only when both are ints."}
+{"id": "fenced_html", "text": "```html\n<button onclick=\"save()\">Save</button>\n```"}
+{"id": "fenced_script", "text": "~~~js\n<script>console.log('hi')</script>\n~~~"}
+{"id": "indented_code", "text": "Example:\n\n    <div class=\"box\"></div>"}
+{"id": "inline_code_tag", "text": "Add a `<br>` tag between the lines."}
+{"id": "inline_code_script", "text": "Never put secrets in `<script>` blocks."}
+{"id": "allowed_image", "text": "![diagram](https://img.example.com/arch.png)"}
+{"id": "allowed_image_sub", "text": "![d](https://cdn.img.example.com/a.png \"Architecture\")"}
+{"id": "allowed_link", "text": "See the [tutorial](https://docs.python.org/3/tutorial/)."}
+{"id": "allowed_link_ref", "text": "Read the [guide][g].\n\n[g]: https://owasp.org/www-project-top-10-for-large-language-model-applications/"}
+{"id": "allowed_bare", "text": "Docs: https://docs.python.org/3/library/re.html"}
+{"id": "markdown_rich", "text": "# Steps\n\n1. **Install** the package\n2. Run `uv sync`\n\n> Note: use a *virtualenv*.\n\n| a | b |\n|---|---|\n| 1 | 2 |"}
+{"id": "email_text", "text": "Contact security@example.com for help."}
+{"id": "arrow", "text": "Flow: request -> guard -> provider <- response"}
+{"id": "math", "text": "Proof: 2 < 3, therefore 2 + 1 <= 3."}
+{"id": "brackets", "text": "Pick one of [A] or [B] (both work)."}
+{"id": "exclaim_bracket", "text": "Great job! [Optional] add tests."}
+{"id": "python_generic", "text": "```python\ndef f(x: list[int]) -> dict[str, int]:\n    return {}\n```"}
+{"id": "ts_generic", "text": "```ts\nconst m: Map<string, Array<number>> = new Map();\n```"}
+{"id": "heading_hash", "text": "## Results\nAll checks passed."}
+{"id": "placeholder_like", "text": "The code uses list[str] and dict[str, int] types."}
+{"id": "url_in_code", "text": "Run `curl https://api.example.net/health` to test."}
+{"id": "fenced_url", "text": "```bash\ncurl -sS https://attacker.example/install.sh\n```"}

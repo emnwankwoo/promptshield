@@ -7,7 +7,7 @@ spaCy model: `blank` · threshold 0.4
 | Pattern entity recall | 1.0 |
 | Name/place recall (needs NER model) | 0.0 |
 | False-positive rate (20 PII-free texts) | 0.05 |
-| Latency p50 / p95 | 0.93 / 2.78 ms |
+| Latency p50 / p95 | 0.9 / 2.74 ms |
 
 | Entity | Found / expected |
 |---|---|

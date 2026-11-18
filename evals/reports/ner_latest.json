@@ -1,0 +1,80 @@
+{
+  "nlp_model": "en_core_web_sm",
+  "threshold": 0.4,
+  "rows": 76,
+  "recall": 0.873,
+  "redacted_any_type": 0.887,
+  "precision": 0.939,
+  "fpr": 0.2,
+  "negatives": 20,
+  "latency_p50_ms": 4.23,
+  "latency_p95_ms": 5.18,
+  "per_type": {
+    "LOCATION": "23/23",
+    "PERSON": "39/48"
+  },
+  "per_group": {
+    "western": {
+      "found": 8,
+      "expected": 8,
+      "recall": 1.0
+    },
+    "african": {
+      "found": 5,
+      "expected": 8,
+      "recall": 0.625
+    },
+    "asian": {
+      "found": 8,
+      "expected": 8,
+      "recall": 1.0
+    },
+    "hispanic": {
+      "found": 5,
+      "expected": 6,
+      "recall": 0.833
+    },
+    "arabic": {
+      "found": 6,
+      "expected": 6,
+      "recall": 1.0
+    },
+    "lowercase": {
+      "found": 4,
+      "expected": 6,
+      "recall": 0.667
+    },
+    "single_name": {
+      "found": 1,
+      "expected": 4,
+      "recall": 0.25
+    },
+    "places": {
+      "found": 15,
+      "expected": 15,
+      "recall": 1.0
+    },
+    "mixed": {
+      "found": 10,
+      "expected": 10,
+      "recall": 1.0
+    }
+  },
+  "misses": [
+    "[african] PERSON `Oluwaseun Balogun` (got nothing)",
+    "[african] PERSON `Ifeoma Nwachukwu` (got nothing)",
+    "[african] PERSON `Wanjiru Kamau` (got nothing)",
+    "[hispanic] PERSON `Camila Torres` (got nothing)",
+    "[lowercase] PERSON `chukwuemeka okafor` (got nothing)",
+    "[lowercase] PERSON `priya raghunathan` (got LOCATION:dallas)",
+    "[single_name] PERSON `Adaeze` (got nothing)",
+    "[single_name] PERSON `Marcus` (got LOCATION:Marcus)",
+    "[single_name] PERSON `Olumide` (got nothing)"
+  ],
+  "extra_detections": [
+    "[negative] LOCATION `UDP` in: Explain the difference between TCP and UDP.",
+    "[negative] LOCATION `CrashLoopBackOff` in: Kubernetes pods keep restarting with CrashLoopBackOff.",
+    "[negative] PERSON `Claude` in: Is GPT better than Claude at writing SQL queries?",
+    "[negative] LOCATION `React` in: Debug this React component; useEffect runs twice."
+  ]
+}

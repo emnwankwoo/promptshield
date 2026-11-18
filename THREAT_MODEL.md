@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Document version | 0.1 (draft) |
+| Document version | 0.4 |
 | System version | v1 MVP |
 | Owner | Emmanuel Nwankwo |
 | Methodology | STRIDE per element + OWASP Top 10 for LLM Applications 2025 |
-| Last reviewed | 2026-11-17 |
+| Last reviewed | 2026-11-18 |
 | Next review | At each release, or when a new component, data flow, or LLM provider is added |
 
 > **Status legend:** ✅ Implemented and tested · 🟡 Partially implemented · ⏳ Planned (target week) · ➖ Accepted risk / out of scope
@@ -243,7 +243,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 | ID | Component | Threat | OWASP LLM | L | I | Risk | Controls | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | T-17 | P5 | **System prompt leakage**: model is tricked into revealing its instructions or guard logic | **LLM07** | 3 | 2 | **6 Med** | C-26, C-27, C-12 | `tests/unit/test_leak.py`, `test_chat_pii_leak.py::test_canary_leak_blocked`, `::test_paraphrased_leak_without_canary_blocked`, `::test_defense_in_depth_with_real_mock_model` | ✅ Wk 3 |
-| T-18 | P3 / P5 | **PII in prompts or responses** reaches the provider or another user | **LLM02** | 3 | 2 | **6 Med** | C-28, C-29 | `tests/unit/test_pii.py`, `test_chat_pii_leak.py::test_provider_never_sees_pii_and_user_gets_values_back`, `::test_model_generated_pii_is_masked`, `evals/reports/pii_latest.md` | ✅ Wk 3 (names/places need an NER model: 🟡) |
+| T-18 | P3 / P5 | **PII in prompts or responses** reaches the provider or another user | **LLM02** | 3 | 2 | **6 Med** | C-28, C-29 | `tests/unit/test_pii.py`, `test_chat_pii_leak.py::test_provider_never_sees_pii_and_user_gets_values_back`, `::test_model_generated_pii_is_masked`, `test_ner_model_redacts_names_and_places`, `evals/reports/pii_latest.md`, `evals/reports/ner_latest.md` | ✅ Wk 3 (names/places with optional model; uneven by name origin, see R-07) |
 | T-19 | LOG | Raw prompts with PII or secrets written to logs | **LLM02** | 3 | 2 | **6 Med** | C-30 | `test_chat_pii_leak.py::test_pii_never_written_to_audit_log`, `test_chat_guard.py::test_audit_event_has_metadata_but_no_raw_prompt` | ✅ Wk 3 |
 | T-20 | P1 / P7 | **Cross-tenant access**: Tenant A reads Tenant B's audit logs or policies (IDOR) | — | 2 | 3 | **6 Med** | C-14, C-31 | `test_tenant_isolation_audit`, `test_tenant_isolation_policy` | ⏳ Wk 2 |
 | T-21 | DS3 | LLM API key or JWT secret leaked via git, image layers, logs, or error pages | — | 2 | 3 | **6 Med** | C-20, C-32, C-33, C-34 | gitleaks on full history, Trivy secret scan, `SecretStr` repr test | ⏳ Wk 1 |
@@ -268,7 +268,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 | ID | Component | Threat | OWASP LLM | L | I | Risk | Controls | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | T-32 | P1 / P7 | `client` role calls admin endpoints (broken function-level authorization) | — | 2 | 3 | **6 Med** | C-13 | Role matrix tests for every admin route | ⏳ Wk 2 |
-| T-33 | P5 / P8 | **Improper output handling**: model returns `<script>` or markdown-image exfiltration links rendered by the dashboard or client | **LLM05** | 3 | 2 | **6 Med** | C-35, C-45 | `test_output_script_neutralized`, `test_markdown_image_url_stripped` | ⏳ Wk 3 |
+| T-33 | P5 / P8 | **Improper output handling**: model returns `<script>` or markdown-image exfiltration links rendered by the dashboard or client | **LLM05** | 3 | 2 | **6 Med** | C-35, C-45 | `tests/unit/test_output_handling.py` (`test_output_script_neutralized`, `test_markdown_image_url_stripped`, host-matching and fail-closed tests), `tests/integration/test_chat_output.py`, `evals/reports/output_latest.md` | ✅ Wk 3 (gateway side; dashboard CSP in Wk 4 with T-23) |
 | T-34 | P4 | Gateway gains tool-calling or function-execution features, letting the model trigger actions | **LLM06** | 1 | 3 | 3 Low | C-46 (no tools in v1) | Design review; code search for tool/function params | ➖ Out of scope v1 |
 | T-35 | Runtime | Container escape or code execution leads to full host access | — | 1 | 3 | 3 Low | C-47, C-48 | Trivy, non-root user check in CI | ⏳ Wk 5 |
 | T-36 | DS1 | App DB user has superuser rights, so any SQLi becomes full DB takeover | — | 1 | 3 | 3 Low | C-19 | DB role permission test | ⏳ Wk 5 |
@@ -282,10 +282,10 @@ This view shows coverage for each OWASP risk at a glance. It is what most AI-sec
 | OWASP ID | Risk | Relevance to PromptShield | Threats | Primary controls | Coverage |
 |---|---|---|---|---|---|
 | **LLM01** | Prompt Injection | **Core.** Main reason the product exists | T-06, T-07, T-08 | C-07, C-08, C-09, C-11, C-12 | ✅ Primary (detection layer) |
-| **LLM02** | Sensitive Information Disclosure | **Core.** PII in prompts, responses, and logs | T-18, T-19, T-25 | C-28, C-29, C-30 | ✅ Primary (pattern entities; NER optional) |
+| **LLM02** | Sensitive Information Disclosure | **Core.** PII in prompts, responses, and logs | T-18, T-19, T-25 | C-28, C-29, C-30 | ✅ Primary (pattern entities; names/places with optional model) |
 | **LLM03** | Supply Chain | Python deps, classifier model, CI actions | T-12, T-13 | C-21, C-22, C-23, C-25 | ⏳ Supporting |
 | **LLM04** | Data and Model Poisoning | Low. No training; risk limited to tampered classifier or rules | T-12 | C-22, C-23 | 🟡 Partial |
-| **LLM05** | Improper Output Handling | **High.** Model output is rendered in dashboard and client apps | T-23, T-33 | C-35, C-45 | ⏳ Primary |
+| **LLM05** | Improper Output Handling | **High.** Model output is rendered in dashboard and client apps | T-23, T-33 | C-35, C-45 | 🟡 Primary (gateway sanitization ✅; dashboard CSP ⏳ Wk 4) |
 | **LLM06** | Excessive Agency | Not applicable in v1 (no tools). Becomes core in AgentGuard | T-34 | C-46 | ➖ Out of scope v1 |
 | **LLM07** | System Prompt Leakage | **High.** Leaked prompts reveal guard logic | T-17 | C-26, C-27 | ✅ Primary |
 | **LLM08** | Vector and Embedding Weaknesses | Not applicable in v1 (no RAG). Becomes core in Secure RAG project | — | — | ➖ Out of scope v1 |
@@ -364,7 +364,8 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | `test_guards.py` | T-06, T-07, T-28 | Rules, normalization, split-turn, policy validation, timeout fail-closed |
 | `test_leak.py`, `test_chat_pii_leak.py` | T-17 | 100% of canary appearances blocked, including encoded, reversed, spaced, and partial |
 | `test_pii.py`, `test_chat_pii_leak.py`, `evals/run_pii_eval.py` | T-18, T-19 | Seeded PII never appears in provider request or logs; pattern recall ≥ 95%, FPR ≤ 5% |
-| `test_output_handling.py` | T-33 | No executable script or off-allowlist image URL survives |
+| `test_output_handling.py`, `test_chat_output.py`, `evals/run_output_eval.py` | T-33 | No executable script or off-allowlist image/link survives rendering; 100% of attack set neutralized, ≥ 90% of benign answers unchanged |
+| `evals/run_ner_eval.py` | T-18 | Name/place recall ≥ 85%, FPR ≤ 20% on tech prompts (regression gate at current baseline), per-group recall reported |
 | `test_consumption.py` | T-26, T-29, T-30 | Budget enforced, tokens capped, timeouts return 504 |
 | `test_injection_corpus.py::test_redos_style_input_stays_fast` | T-28 | Every detector check finishes under its time budget on pathological input |
 | `evals/run_eval.py` | T-06, T-07, T-12 | Publishes precision, recall, FPR, p50/p95 latency; CI gate on regression |
@@ -377,7 +378,9 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | Injection recall, external `deepset/prompt-injections` test | tracked | 15% heuristics · 42% with classifier |
 | False-positive rate (internal benign) | ≤ 5% | 0% heuristics · 4.4% with classifier |
 | Canary leak block rate | 100% | 100% of tested variants (plain, upper, spaced, hyphenated, reversed, ROT13, Base64, partial) |
-| PII pattern-entity recall (own 27-row set + 9 synthetic secrets) | ≥ 95% | 100% · FPR 5% (1/20: `1.2.3.4` read as an IP) · names/places not measured without an NER model |
+| PII pattern-entity recall (own 27-row set + 9 synthetic secrets) | ≥ 95% | 100% · FPR 5% (1/20: `1.2.3.4` read as an IP) |
+| Name/place recall, `en_core_web_sm` (own 76-row set) | tracked | 87% overall · places 100% · names 81% · Nigerian/Kenyan names 62.5% vs Western 100% · FPR 20% on tech prompts |
+| Output attack payloads neutralized (43) | 100% | 100% · 23/25 benign answers unchanged · p95 0.2 ms |
 | p95 added latency | ≤ 50 ms | 0.5 ms heuristics · ~160 ms with classifier on CPU |
 | Cross-tenant leakage tests | 0 failures | 0 failures |
 
@@ -393,6 +396,8 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | R-04 | Misinformation / hallucination in responses (LLM09) | Gateway doesn't verify facts | Accept; client app responsibility; documented limitation |
 | R-05 | Free-tier hosting availability for the public demo | Cold starts and monthly hour limits | Accept for demo; upgrade to always-on during active job search |
 | R-06 | Single admin with broad rights (TA5) | Small project, one operator | Accept for v1; plan IdP + MFA and separation of duties |
+| R-07 | Name detection protects some users less (62.5% recall on Nigerian/Kenyan names vs 100% Western; 25% on single first names) | Small English NER model trained mostly on Western news text | Accept for v1 with per-group reporting; evaluate `en_core_web_lg` or a transformer model; add context recognizers ("my name is ...") measured on a holdout |
+| R-08 | Client markdown renderers that differ from CommonMark could render something the sanitizer considered text | Many renderers and extensions exist | Mitigate: fail-closed CommonMark re-parse, dashboard uses `textContent`, strict CSP (C-35) |
 
 ---
 
@@ -412,8 +417,9 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | Date | Version | Change | Author |
 |---|---|---|---|
 | 2026-11-17 | 0.1 | Initial draft: components, DFD, assets, STRIDE register, OWASP LLM 2025 mapping, controls, test plan | Emmanuel Nwankwo |
-| 2026-11-17 | 0.3 | Week 3: PII/secret redaction (Presidio) and canary + fragment leak check shipped. T-17, T-18, T-19 → ✅ | Emmanuel Nwankwo |
 | 2026-11-17 | 0.2 | Week 3: injection guard shipped. T-06, T-07, T-08, T-28 → ✅; T-12, T-17 → 🟡; real eval metrics recorded | Emmanuel Nwankwo |
+| 2026-11-17 | 0.3 | Week 3: PII/secret redaction (Presidio) and canary + fragment leak check shipped. T-17, T-18, T-19 → ✅ | Emmanuel Nwankwo |
+| 2026-11-18 | 0.4 | Week 3: output sanitization (C-45) shipped, T-33 → ✅, LLM05 → 🟡; optional spaCy NER measured per group; R-07, R-08 added | Emmanuel Nwankwo |
 
 **Review triggers:** a new endpoint, a new data store, a new LLM provider, enabling tool calling or RAG, a security incident, or a major dependency upgrade.
 

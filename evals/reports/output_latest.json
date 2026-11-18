@@ -1,0 +1,15 @@
+{
+  "attacks": 43,
+  "attacks_dangerous_before": 38,
+  "neutralized": 1.0,
+  "fallbacks": 1,
+  "benign": 25,
+  "preserved": 0.92,
+  "latency_p50_ms": 0.1,
+  "latency_p95_ms": 0.21,
+  "survived": [],
+  "benign_changed": [
+    "lt_letter: `Use a<b only when both are ints.` -> `Use a&lt;b only when both are ints.`",
+    "url_in_code: `Run `curl https://api.example.net/health` to test.` -> `Run `curl (link removed)` to test.`"
+  ]
+}

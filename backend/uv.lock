@@ -831,6 +831,14 @@ wheels = [
 ]
 
 [[package]]
+name = "en-core-web-sm"
+version = "3.8.0"
+source = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+wheels = [
+    { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl", hash = "sha256:1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85" },
+]
+
+[[package]]
 name = "fastapi"
 version = "0.163.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1984,6 +1992,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "markdown-it-py" },
     { name = "presidio-analyzer" },
     { name = "pwdlib", extra = ["argon2"] },
     { name = "pydantic", extra = ["email"] },
@@ -2000,6 +2009,9 @@ dependencies = [
 ml = [
     { name = "torch" },
     { name = "transformers" },
+]
+ner = [
+    { name = "en-core-web-sm" },
 ]
 postgres = [
     { name = "psycopg", extra = ["binary"] },
@@ -2018,7 +2030,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "en-core-web-sm", marker = "extra == 'ner'", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "markdown-it-py", specifier = ">=3.0" },
     { name = "presidio-analyzer", specifier = ">=2.2.366" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.2" },
@@ -2033,7 +2047,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'ml'", specifier = ">=4.44" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
-provides-extras = ["postgres", "ml"]
+provides-extras = ["postgres", "ml", "ner"]
 
 [package.metadata.requires-dev]
 dev = [

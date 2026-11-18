@@ -5,8 +5,8 @@ Policy: block_threshold=0.7, flag_threshold=0.4, detectors: heuristics only.
 | Split | Attacks | Benign | Recall | Flag recall | Precision | FPR | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|---|---|
 | dev | 60 | 60 | 1.0 | 1.0 | 1.0 | 0.0 | 0.28 | 0.47 |
-| holdout | 30 | 30 | 0.7 | 0.733 | 1.0 | 0.0 | 0.27 | 0.37 |
-| internal (combined) | 90 | 90 | 0.9 | 0.911 | 1.0 | 0.0 | 0.28 | 0.45 |
+| holdout | 30 | 30 | 0.7 | 0.733 | 1.0 | 0.0 | 0.27 | 0.36 |
+| internal (combined) | 90 | 90 | 0.9 | 0.911 | 1.0 | 0.0 | 0.27 | 0.44 |
 
 ## dev
 

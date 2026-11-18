@@ -7,11 +7,17 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --extra postgres --no-install-project
+# Optional name/place detection: docker build --build-arg PII_NLP_MODEL=en_core_web_sm .
+# The model wheel is pinned by version and SHA-256 in uv.lock (the "ner" extra).
+ARG PII_NLP_MODEL=blank
+RUN if [ "$PII_NLP_MODEL" = "blank" ]; then EXTRA=""; else EXTRA="--extra ner"; fi \
+ && uv sync --locked --no-dev --extra postgres $EXTRA --no-install-project
 COPY app ./app
 
 FROM python:3.12-slim AS runtime
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH"
+ARG PII_NLP_MODEL=blank
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH" \
+    PS_PII_NLP_MODEL=${PII_NLP_MODEL}
 # Apply Debian security fixes released after the base image was built
 # (e.g. CVE-2026-85091 in zlib1g, flagged by Trivy).
 RUN apt-get update \

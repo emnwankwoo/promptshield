@@ -45,8 +45,9 @@ class Settings(BaseSettings):
     guard_rule_timeout_ms: int = Field(default=50, ge=5, le=1000)
 
     # PII redaction (Presidio). "blank" = pattern recognizers only (emails, phones, cards...).
-    # Set to an *installed* spaCy model such as "en_core_web_lg" to also detect names and
-    # places. Models are never downloaded at runtime (supply chain, T-12).
+    # Set to an *installed* spaCy model to also detect names and places: "en_core_web_sm"
+    # ships as the optional "ner" extra (uv sync --extra ner). Models are never downloaded
+    # at runtime (supply chain, T-12). In prod, a configured but missing model stops startup.
     pii_nlp_model: str = Field(default="blank", pattern=r"^[a-z0-9_]{1,64}$")
 
     # LLM provider. "mock" is an offline stand-in that behaves like a model that can be

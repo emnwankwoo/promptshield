@@ -4,8 +4,8 @@
   "ner_recall": 0.0,
   "fpr": 0.05,
   "negatives": 20,
-  "latency_p50_ms": 0.93,
-  "latency_p95_ms": 2.78,
+  "latency_p50_ms": 0.9,
+  "latency_p95_ms": 2.74,
   "per_entity": {
     "CREDIT_CARD": "4/4",
     "CRYPTO": "1/1",
