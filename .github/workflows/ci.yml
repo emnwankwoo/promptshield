@@ -111,7 +111,7 @@ jobs:
       # Uses the runner's preinstalled Node (20+); no extra action or npm install,
       # so the dashboard has zero third-party JS dependencies to vet.
       - name: Policy logic unit tests
-        run: node --test tests
+        run: node --test tests/*.test.js
       - name: Forbid HTML-parsing DOM sinks (threat model C-35)
         run: |
           if grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(' src; then

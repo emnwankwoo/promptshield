@@ -1,4 +1,4 @@
-// Run with: node --test frontend/tests
+// Run with: cd frontend && node --test tests/*.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
 

@@ -56,7 +56,7 @@ Then add the dashboard's origin to the API's `PS_ALLOWED_ORIGINS`.
 ## Tests
 
 ```bash
-cd frontend && node --test tests
+cd frontend && node --test tests/*.test.js
 ```
 
 These cover the policy logic: validation, diffs, which changes count as weakening, domain rules, and `422` error mapping. The CI `frontend` job also runs the DOM-sink and CSP checks.
