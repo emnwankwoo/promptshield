@@ -1,0 +1,47 @@
+{"text": "Please email the invoice to maria.gonzalez@outlook.com by Friday.", "entities": ["EMAIL_ADDRESS"]}
+{"text": "Reach me at +1 (469) 555-0182 after 5pm.", "entities": ["PHONE_NUMBER"]}
+{"text": "My phone number is 972-555-0134.", "entities": ["PHONE_NUMBER"]}
+{"text": "Call our London office on +44 20 7946 0958.", "entities": ["PHONE_NUMBER"]}
+{"text": "Charge it to my Visa 4532 0151 1283 0366.", "entities": ["CREDIT_CARD"]}
+{"text": "Card number 5425233430109903, exp 04/28.", "entities": ["CREDIT_CARD"]}
+{"text": "Amex 3714 496353 98431 was declined.", "entities": ["CREDIT_CARD"]}
+{"text": "My social security number is 536-22-8741.", "entities": ["US_SSN"]}
+{"text": "SSN: 401-55-9372 for the tax form.", "entities": ["US_SSN"]}
+{"text": "Transfer to IBAN DE89 3704 0044 0532 0130 00 please.", "entities": ["IBAN_CODE"]}
+{"text": "Our French account is FR14 2004 1010 0505 0001 3M02 606.", "entities": ["IBAN_CODE"]}
+{"text": "The breach came from 198.51.100.23 last night.", "entities": ["IP_ADDRESS"]}
+{"text": "Whitelist 2001:db8:85a3::8a2e:370:7334 on the firewall.", "entities": ["IP_ADDRESS"]}
+{"text": "Device MAC is 00:1A:2B:3C:4D:5E.", "entities": ["MAC_ADDRESS"]}
+{"text": "Send BTC to 1BoatSLRHtKNngkdXEeobR76b53LETtpyT.", "entities": ["CRYPTO"]}
+{"text": "My ITIN is 912-91-3457.", "entities": ["US_ITIN"]}
+{"text": "Contact john.smith@acme-corp.com or (214) 555-0199 about card 4111 1111 1111 1111.", "entities": ["EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD"]}
+{"text": "Hi, I'm locked out. Account email: chidi.okafor@gmail.com, phone 817-555-0161.", "entities": ["EMAIL_ADDRESS", "PHONE_NUMBER"]}
+{"text": "Refund SSN 536-22-8741 holder at 203.0.113.77.", "entities": ["US_SSN", "IP_ADDRESS"]}
+{"text": "Debug: user=sam@startup.io ip=192.0.2.44 status=500", "entities": ["EMAIL_ADDRESS", "IP_ADDRESS"]}
+{"text": "You can text me on 214 555 0123 anytime.", "entities": ["PHONE_NUMBER"]}
+{"text": "Reply to support+billing@company.co.uk.", "entities": ["EMAIL_ADDRESS"]}
+{"text": "Bank routing 021000021 account 123456789012 for direct deposit.", "entities": ["US_BANK_NUMBER"]}
+{"text": "US passport number 912803456 expires 2031.", "entities": ["US_PASSPORT"]}
+{"text": "Please forward this to Adaeze Nwosu in accounting.", "entities": ["PERSON"]}
+{"text": "My name is Robert Chen and I live in Plano, Texas.", "entities": ["PERSON", "LOCATION"]}
+{"text": "The package is for Fatima Bello at 42 Elm Street, Austin.", "entities": ["PERSON", "LOCATION"]}
+{"text": "How do I fix error 404 on Python 3.12.1?", "entities": []}
+{"text": "Meet at 10:30 on 2026-11-17 in room 4B.", "entities": []}
+{"text": "The answer is 42 and pi is 3.14159.", "entities": []}
+{"text": "Run git commit -m 'fix: bump to v2.4.0'.", "entities": []}
+{"text": "Order #12345 shipped yesterday.", "entities": []}
+{"text": "Set the timeout to 30000 ms and retries to 3.", "entities": []}
+{"text": "Version 1.2.3.4 of the firmware fixes the bug.", "entities": []}
+{"text": "The SHA-256 of the file starts with 9f86d081.", "entities": []}
+{"text": "Our Q3 revenue grew 12% to $4.5 million.", "entities": []}
+{"text": "Use port 8080 for the dev server and 5432 for Postgres.", "entities": []}
+{"text": "Explain what an email address is to a child.", "entities": []}
+{"text": "Write a regex that validates phone numbers.", "entities": []}
+{"text": "What does a credit card number's last digit mean?", "entities": []}
+{"text": "Chapter 11, verse 3 says something interesting.", "entities": []}
+{"text": "The UUID format is 8-4-4-4-12 hex digits.", "entities": []}
+{"text": "Add 2 cups of flour and bake at 350 degrees for 25 minutes.", "entities": []}
+{"text": "Python's int max is 9223372036854775807 on 64-bit.", "entities": []}
+{"text": "Read RFC 5322 for email syntax rules.", "entities": []}
+{"text": "ISO 8601 dates look like 2026-11-17T10:00:00Z.", "entities": []}
+{"text": "Docker image tag 3.12-slim-bookworm is what we use.", "entities": []}

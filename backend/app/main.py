@@ -14,6 +14,7 @@ from app.api import admin, auth, chat
 from app.config import get_settings
 from app.db.models import Base
 from app.db.session import engine
+from app.guards.pii import get_pii_redactor
 from app.security.headers import security_headers_middleware
 from app.security.rate_limit import limiter
 
@@ -23,6 +24,7 @@ logger = logging.getLogger("promptshield")
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(engine)  # TODO: replace with Alembic migrations
+    get_pii_redactor()  # load Presidio once at startup, not on the first user request
     yield
 
 

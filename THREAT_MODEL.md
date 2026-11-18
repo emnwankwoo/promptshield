@@ -242,9 +242,9 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 
 | ID | Component | Threat | OWASP LLM | L | I | Risk | Controls | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| T-17 | P5 | **System prompt leakage**: model is tricked into revealing its instructions or guard logic | **LLM07** | 3 | 2 | **6 Med** | C-26, C-27, C-12 | Extraction rules EXT-001–005 + corpus done; `test_canary_leak_blocked` pending | 🟡 Wk 3 |
-| T-18 | P3 / P5 | **PII in prompts or responses** reaches the provider or another user | **LLM02** | 3 | 2 | **6 Med** | C-28, C-29 | `test_pii_redacted_input`, `test_pii_redacted_output` (emails, phones, SSNs, cards) | ⏳ Wk 3 |
-| T-19 | LOG | Raw prompts with PII or secrets written to logs | **LLM02** | 3 | 2 | **6 Med** | C-30 | `test_logs_contain_no_raw_prompt`, log review | ⏳ Wk 2 |
+| T-17 | P5 | **System prompt leakage**: model is tricked into revealing its instructions or guard logic | **LLM07** | 3 | 2 | **6 Med** | C-26, C-27, C-12 | `tests/unit/test_leak.py`, `test_chat_pii_leak.py::test_canary_leak_blocked`, `::test_paraphrased_leak_without_canary_blocked`, `::test_defense_in_depth_with_real_mock_model` | ✅ Wk 3 |
+| T-18 | P3 / P5 | **PII in prompts or responses** reaches the provider or another user | **LLM02** | 3 | 2 | **6 Med** | C-28, C-29 | `tests/unit/test_pii.py`, `test_chat_pii_leak.py::test_provider_never_sees_pii_and_user_gets_values_back`, `::test_model_generated_pii_is_masked`, `evals/reports/pii_latest.md` | ✅ Wk 3 (names/places need an NER model: 🟡) |
+| T-19 | LOG | Raw prompts with PII or secrets written to logs | **LLM02** | 3 | 2 | **6 Med** | C-30 | `test_chat_pii_leak.py::test_pii_never_written_to_audit_log`, `test_chat_guard.py::test_audit_event_has_metadata_but_no_raw_prompt` | ✅ Wk 3 |
 | T-20 | P1 / P7 | **Cross-tenant access**: Tenant A reads Tenant B's audit logs or policies (IDOR) | — | 2 | 3 | **6 Med** | C-14, C-31 | `test_tenant_isolation_audit`, `test_tenant_isolation_policy` | ⏳ Wk 2 |
 | T-21 | DS3 | LLM API key or JWT secret leaked via git, image layers, logs, or error pages | — | 2 | 3 | **6 Med** | C-20, C-32, C-33, C-34 | gitleaks on full history, Trivy secret scan, `SecretStr` repr test | ⏳ Wk 1 |
 | T-22 | P1–P7 | Verbose errors or stack traces reveal internals | — | 2 | 1 | 2 Low | C-34 | `test_500_returns_generic_message` | ⏳ Wk 2 |
@@ -282,12 +282,12 @@ This view shows coverage for each OWASP risk at a glance. It is what most AI-sec
 | OWASP ID | Risk | Relevance to PromptShield | Threats | Primary controls | Coverage |
 |---|---|---|---|---|---|
 | **LLM01** | Prompt Injection | **Core.** Main reason the product exists | T-06, T-07, T-08 | C-07, C-08, C-09, C-11, C-12 | ✅ Primary (detection layer) |
-| **LLM02** | Sensitive Information Disclosure | **Core.** PII in prompts, responses, and logs | T-18, T-19, T-25 | C-28, C-29, C-30 | ⏳ Primary |
+| **LLM02** | Sensitive Information Disclosure | **Core.** PII in prompts, responses, and logs | T-18, T-19, T-25 | C-28, C-29, C-30 | ✅ Primary (pattern entities; NER optional) |
 | **LLM03** | Supply Chain | Python deps, classifier model, CI actions | T-12, T-13 | C-21, C-22, C-23, C-25 | ⏳ Supporting |
 | **LLM04** | Data and Model Poisoning | Low. No training; risk limited to tampered classifier or rules | T-12 | C-22, C-23 | 🟡 Partial |
 | **LLM05** | Improper Output Handling | **High.** Model output is rendered in dashboard and client apps | T-23, T-33 | C-35, C-45 | ⏳ Primary |
 | **LLM06** | Excessive Agency | Not applicable in v1 (no tools). Becomes core in AgentGuard | T-34 | C-46 | ➖ Out of scope v1 |
-| **LLM07** | System Prompt Leakage | **High.** Leaked prompts reveal guard logic | T-17 | C-26, C-27 | ⏳ Primary |
+| **LLM07** | System Prompt Leakage | **High.** Leaked prompts reveal guard logic | T-17 | C-26, C-27 | ✅ Primary |
 | **LLM08** | Vector and Embedding Weaknesses | Not applicable in v1 (no RAG). Becomes core in Secure RAG project | — | — | ➖ Out of scope v1 |
 | **LLM09** | Misinformation | Low. Gateway doesn't verify factual accuracy; responsibility stays with the client app | — | Documented limitation | ➖ Accepted |
 | **LLM10** | Unbounded Consumption | **Core.** Cost and availability of a public demo | T-26 – T-30 | C-10, C-39 – C-44 | ⏳ Primary |
@@ -362,8 +362,8 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | `test_tenant_isolation.py` | T-20 | Zero cross-tenant reads across all list and detail endpoints |
 | `test_injection_corpus.py` | T-06, T-07 | Dev recall ≥ 0.95, holdout recall ≥ 0.65, FPR ≤ 5%; obfuscated payloads blocked |
 | `test_guards.py` | T-06, T-07, T-28 | Rules, normalization, split-turn, policy validation, timeout fail-closed |
-| `test_prompt_leakage.py` | T-17 | 100% of canary appearances blocked |
-| `test_pii.py` | T-18, T-19 | Seeded PII never appears in provider request, response, or logs |
+| `test_leak.py`, `test_chat_pii_leak.py` | T-17 | 100% of canary appearances blocked, including encoded, reversed, spaced, and partial |
+| `test_pii.py`, `test_chat_pii_leak.py`, `evals/run_pii_eval.py` | T-18, T-19 | Seeded PII never appears in provider request or logs; pattern recall ≥ 95%, FPR ≤ 5% |
 | `test_output_handling.py` | T-33 | No executable script or off-allowlist image URL survives |
 | `test_consumption.py` | T-26, T-29, T-30 | Budget enforced, tokens capped, timeouts return 504 |
 | `test_injection_corpus.py::test_redos_style_input_stays_fast` | T-28 | Every detector check finishes under its time budget on pathological input |
@@ -376,7 +376,8 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | Injection recall, internal holdout (never tuned on) | ≥ 90% | 70% heuristics · 100% with DeBERTa classifier |
 | Injection recall, external `deepset/prompt-injections` test | tracked | 15% heuristics · 42% with classifier |
 | False-positive rate (internal benign) | ≤ 5% | 0% heuristics · 4.4% with classifier |
-| Canary leak block rate | 100% | TBD (Week 3, next) |
+| Canary leak block rate | 100% | 100% of tested variants (plain, upper, spaced, hyphenated, reversed, ROT13, Base64, partial) |
+| PII pattern-entity recall (own 27-row set + 9 synthetic secrets) | ≥ 95% | 100% · FPR 5% (1/20: `1.2.3.4` read as an IP) · names/places not measured without an NER model |
 | p95 added latency | ≤ 50 ms | 0.5 ms heuristics · ~160 ms with classifier on CPU |
 | Cross-tenant leakage tests | 0 failures | 0 failures |
 
@@ -411,6 +412,7 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | Date | Version | Change | Author |
 |---|---|---|---|
 | 2026-11-17 | 0.1 | Initial draft: components, DFD, assets, STRIDE register, OWASP LLM 2025 mapping, controls, test plan | Emmanuel Nwankwo |
+| 2026-11-17 | 0.3 | Week 3: PII/secret redaction (Presidio) and canary + fragment leak check shipped. T-17, T-18, T-19 → ✅ | Emmanuel Nwankwo |
 | 2026-11-17 | 0.2 | Week 3: injection guard shipped. T-06, T-07, T-08, T-28 → ✅; T-12, T-17 → 🟡; real eval metrics recorded | Emmanuel Nwankwo |
 
 **Review triggers:** a new endpoint, a new data store, a new LLM provider, enabling tool calling or RAG, a security incident, or a major dependency upgrade.
