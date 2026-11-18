@@ -23,7 +23,8 @@
 | Prompt-injection guard, per-tenant policy, eval harness + CI gate | ✅ Done |
 | PII and secret redaction (Presidio), canary + fragment leak check | ✅ Done |
 | Output sanitization (HTML/script, markdown images and links), optional name/place model | ✅ Done (193 tests total) |
-| Dashboard | ⏳ Week 4 |
+| Dashboard: sign-in, guard policy editor (role-aware, weakening review, conflict-safe saves) | ✅ Done (198 backend + 8 dashboard tests) |
+| Dashboard: traffic feed and charts | ⏳ Week 4 |
 | Container hardening and live deployment | ⏳ Week 5 |
 
 ## Security controls implemented so far
@@ -230,6 +231,8 @@ Dashboard (separate terminal):
 ```bash
 cd frontend && python -m http.server 5173
 ```
+
+Open http://localhost:5173 and sign in with the same admin. See [`frontend/README.md`](frontend/README.md) for what each role sees and how the policy editor protects against risky or conflicting saves.
 
 With Docker and Postgres:
 
