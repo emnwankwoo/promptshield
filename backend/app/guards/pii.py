@@ -210,10 +210,15 @@ class PiiRedactor:
 
 @lru_cache
 def get_pii_redactor() -> PiiRedactor:
-    model = get_settings().pii_nlp_model
+    settings = get_settings()
+    model = settings.pii_nlp_model
     try:
         return PiiRedactor(model)
     except Exception:
-        # Names/places need the model; patterns (emails, cards, keys...) still work.
+        if settings.env == "prod":
+            # Production asked for name/place detection: refuse to start without it
+            # rather than silently sending names to the provider (fail closed).
+            raise
+        # Dev/test: patterns (emails, cards, keys...) still work; names/places don't.
         logger.exception("spaCy model %r unavailable; PII detection uses patterns only", model)
         return PiiRedactor("blank")

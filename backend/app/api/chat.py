@@ -2,7 +2,10 @@
 
     request ─► 1. injection guard ─► 2. PII redaction ─► 3. spotlighted prompt + canary
             ─► 4. provider ─► 5. leak check (canary + fragments) ─► 6. output PII mask
-            ─► 7. restore the user's own values ─► response
+            ─► 7. restore the user's own values ─► 8. output sanitization ─► response
+
+Sanitization runs last on purpose: placeholders like <EMAIL_ADDRESS_1> look like HTML
+tags, and the final check should see exactly the text the client will render.
 
 Each step writes an audit event with counts, scores, and hashes only (C-16, C-30).
 """
@@ -20,6 +23,7 @@ from app.guards.injection import Decision, GuardResult
 from app.guards.leak import check_output
 from app.guards.pii import PlaceholderVault, get_pii_redactor
 from app.guards.prompt_builder import build_messages
+from app.guards.sanitize import sanitize_output
 from app.guards.service import get_guard
 from app.guards.store import get_policy
 from app.llm.provider import LLMProvider, get_provider
@@ -179,12 +183,26 @@ def chat(
         output, out_counts = get_pii_redactor().mask(
             output, policy.pii_entities, policy.pii_score_threshold
         )
-    record("guard.output", "allow", {**leak_detail, "output_pii": out_counts})
-    guard["output"] = {"decision": "allow", "pii_masked": out_counts}
 
     # 7. Give the user back their own values ------------------------------------------------
     if policy.restore_pii_in_output and policy.pii_mode == "redact":
         output = vault.restore(output)
+
+    # 8. Output sanitization: HTML/script, images and links off the allowlist (C-45) --------
+    sanitized: dict[str, int | bool] = {}
+    if policy.sanitize_output:
+        clean = sanitize_output(output, policy.image_domain_allowlist, policy.link_domain_allowlist)
+        output = clean.text
+        if clean.changed or clean.fallback:
+            sanitized = clean.counts()
+
+    outcome = "sanitized" if sanitized else "allow"
+    record(
+        "guard.output",
+        outcome,
+        {**leak_detail, "output_pii": out_counts, "sanitized": sanitized},
+    )
+    guard["output"] = {"decision": outcome, "pii_masked": out_counts, "sanitized": sanitized}
 
     response.headers["X-PromptShield-Action"] = inj.decision.value
     return {

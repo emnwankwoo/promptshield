@@ -15,6 +15,7 @@ dependencies = [
     "slowapi>=0.1.9",
     "regex>=2024.9",
     "presidio-analyzer>=2.2.366",
+    "markdown-it-py>=3.0",
 ]
 
 [project.optional-dependencies]
@@ -22,6 +23,9 @@ postgres = ["psycopg[binary]>=3.2"]
 ml = [
     "torch>=2.4",
     "transformers>=4.44",
+]
+ner = [
+    "en-core-web-sm",
 ]
 
 [dependency-groups]
@@ -37,6 +41,9 @@ dev = [
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 
 [tool.ruff]
 line-length = 100
