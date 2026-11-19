@@ -2036,7 +2036,7 @@ requires-dist = [
     { name = "presidio-analyzer", specifier = ">=2.2.366" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.2" },
-    { name = "pydantic", extras = ["email"], specifier = ">=2.8" },
+    { name = "pydantic", extras = ["email"], specifier = ">=2.14.3" },
     { name = "pydantic-settings", specifier = ">=2.4" },
     { name = "pyjwt", specifier = ">=2.9" },
     { name = "python-multipart", specifier = ">=0.0.9" },
