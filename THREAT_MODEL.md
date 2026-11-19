@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Document version | 0.4 |
+| Document version | 0.5 |
 | System version | v1 MVP |
 | Owner | Emmanuel Nwankwo |
 | Methodology | STRIDE per element + OWASP Top 10 for LLM Applications 2025 |
@@ -226,6 +226,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 | T-08 | P3 | Client sends `role: "system"` to override server instructions | **LLM01** | 3 | 3 | **9 High** | C-07, C-12 | `test_rbac.py::test_chat_rejects_client_supplied_system_role`, `test_chat_guard.py::test_forged_assistant_turn_is_scanned` | ✅ Wk 3 |
 | T-09 | P3 | Mass assignment: extra JSON fields (e.g., `tenant_id`, `is_admin`, `policy`) | — | 2 | 3 | **6 Med** | C-07 | `test_unknown_fields_rejected` | ⏳ Wk 1 |
 | T-10 | P6 / P7 | Unauthorized policy change switches a tenant to `log-only` or disables guards | — | 2 | 3 | **6 Med** | C-13, C-14, C-16 | `test_client_cannot_edit_policy_403`, policy change audit event | ⏳ Wk 2 |
+| T-37 | P7 / P8 | **Silent policy weakening**: two admins edit at once and the later save quietly undoes the earlier one, or an admin weakens protection without realising it (e.g., `log_only`, PII off, new image domain) | **LLM05**, **LLM02** | 2 | 3 | **6 Med** | C-16, C-49 | `tests/integration/test_policy_versioning.py` (`test_stale_etag_is_rejected_with_412`), `frontend/tests/policy-model.test.js` (14 weakening cases), dashboard Playwright QA | ✅ Wk 4 |
 | T-11 | DS1 | SQL injection via filter parameters on admin/audit queries | — | 1 | 3 | 3 Low | C-17 | Bandit, `test_audit_filter_injection` | ⏳ Wk 2 |
 | T-12 | A9 | Tampered or poisoned injection classifier / rule file weakens detection | **LLM03, LLM04** | 1 | 3 | 3 Low | C-21, C-22, C-23 | Classifier pinned to a commit revision; rules versioned in git; eval gate in CI (SHA-256 check on load still planned) | 🟡 Wk 3 |
 | T-13 | EXT2 | Malicious dependency or compromised GitHub Action injects code | **LLM03** | 2 | 3 | **6 Med** | C-21, C-22, C-25 | pip-audit, Dependabot, pinned action SHAs | ⏳ Wk 1 |
@@ -248,7 +249,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 | T-20 | P1 / P7 | **Cross-tenant access**: Tenant A reads Tenant B's audit logs or policies (IDOR) | — | 2 | 3 | **6 Med** | C-14, C-31 | `test_tenant_isolation_audit`, `test_tenant_isolation_policy` | ⏳ Wk 2 |
 | T-21 | DS3 | LLM API key or JWT secret leaked via git, image layers, logs, or error pages | — | 2 | 3 | **6 Med** | C-20, C-32, C-33, C-34 | gitleaks on full history, Trivy secret scan, `SecretStr` repr test | ⏳ Wk 1 |
 | T-22 | P1–P7 | Verbose errors or stack traces reveal internals | — | 2 | 1 | 2 Low | C-34 | `test_500_returns_generic_message` | ⏳ Wk 2 |
-| T-23 | P8 | Dashboard tokens stolen via XSS or exposed in `localStorage` | **LLM05** | 2 | 3 | **6 Med** | C-35, C-36, C-37 | CSP header test, HttpOnly cookie check | ⏳ Wk 4 |
+| T-23 | P8 | Dashboard tokens stolen via XSS or exposed in `localStorage` | **LLM05** | 2 | 3 | **6 Med** | C-35, C-36, C-37 | CI `frontend` job (no HTML-parsing DOM sinks, CSP self-only, no inline script/style), access token in memory only, refresh cookie HttpOnly + SameSite=Strict + `Path=/auth`, Playwright QA with zero CSP violations | 🟡 Wk 4 (CSP is a `<meta>` tag today; `frame-ancestors` and a header-delivered CSP arrive with hosting in Wk 5) |
 | T-24 | P8 | Permissive CORS lets a malicious site call the API with a user's credentials | — | 2 | 2 | 4 Med | C-38 | `test_cors_rejects_unknown_origin` | ⏳ Wk 2 |
 | T-25 | EXT1 | Provider keeps or exposes prompt data under its own policy | **LLM02** | 1 | 2 | 2 Low | C-28, A2 (assumption) | Provider data policy recorded in `docs/providers.md` | ➖ Accepted |
 
@@ -268,7 +269,7 @@ Each threat has an ID (`T-xx`), STRIDE category, OWASP LLM 2025 mapping where re
 | ID | Component | Threat | OWASP LLM | L | I | Risk | Controls | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | T-32 | P1 / P7 | `client` role calls admin endpoints (broken function-level authorization) | — | 2 | 3 | **6 Med** | C-13 | Role matrix tests for every admin route | ⏳ Wk 2 |
-| T-33 | P5 / P8 | **Improper output handling**: model returns `<script>` or markdown-image exfiltration links rendered by the dashboard or client | **LLM05** | 3 | 2 | **6 Med** | C-35, C-45 | `tests/unit/test_output_handling.py` (`test_output_script_neutralized`, `test_markdown_image_url_stripped`, host-matching and fail-closed tests), `tests/integration/test_chat_output.py`, `evals/reports/output_latest.md` | ✅ Wk 3 (gateway side; dashboard CSP in Wk 4 with T-23) |
+| T-33 | P5 / P8 | **Improper output handling**: model returns `<script>` or markdown-image exfiltration links rendered by the dashboard or client | **LLM05** | 3 | 2 | **6 Med** | C-35, C-45 | `tests/unit/test_output_handling.py` (`test_output_script_neutralized`, `test_markdown_image_url_stripped`, host-matching and fail-closed tests), `tests/integration/test_chat_output.py`, `evals/reports/output_latest.md` | ✅ Wk 3 gateway · Wk 4 dashboard renders all server data with `textContent` |
 | T-34 | P4 | Gateway gains tool-calling or function-execution features, letting the model trigger actions | **LLM06** | 1 | 3 | 3 Low | C-46 (no tools in v1) | Design review; code search for tool/function params | ➖ Out of scope v1 |
 | T-35 | Runtime | Container escape or code execution leads to full host access | — | 1 | 3 | 3 Low | C-47, C-48 | Trivy, non-root user check in CI | ⏳ Wk 5 |
 | T-36 | DS1 | App DB user has superuser rights, so any SQLi becomes full DB takeover | — | 1 | 3 | 3 Low | C-19 | DB role permission test | ⏳ Wk 5 |
@@ -285,7 +286,7 @@ This view shows coverage for each OWASP risk at a glance. It is what most AI-sec
 | **LLM02** | Sensitive Information Disclosure | **Core.** PII in prompts, responses, and logs | T-18, T-19, T-25 | C-28, C-29, C-30 | ✅ Primary (pattern entities; names/places with optional model) |
 | **LLM03** | Supply Chain | Python deps, classifier model, CI actions | T-12, T-13 | C-21, C-22, C-23, C-25 | ⏳ Supporting |
 | **LLM04** | Data and Model Poisoning | Low. No training; risk limited to tampered classifier or rules | T-12 | C-22, C-23 | 🟡 Partial |
-| **LLM05** | Improper Output Handling | **High.** Model output is rendered in dashboard and client apps | T-23, T-33 | C-35, C-45 | 🟡 Primary (gateway sanitization ✅; dashboard CSP ⏳ Wk 4) |
+| **LLM05** | Improper Output Handling | **High.** Model output is rendered in dashboard and client apps | T-23, T-33, T-37 | C-35, C-36, C-45, C-49 | 🟡 Primary (gateway sanitization ✅; dashboard `textContent` + self-only CSP ✅; header-delivered CSP ⏳ Wk 5) |
 | **LLM06** | Excessive Agency | Not applicable in v1 (no tools). Becomes core in AgentGuard | T-34 | C-46 | ➖ Out of scope v1 |
 | **LLM07** | System Prompt Leakage | **High.** Leaked prompts reveal guard logic | T-17 | C-26, C-27 | ✅ Primary |
 | **LLM08** | Vector and Embedding Weaknesses | Not applicable in v1 (no RAG). Becomes core in Secure RAG project | — | — | ➖ Out of scope v1 |
@@ -334,9 +335,9 @@ This view shows coverage for each OWASP risk at a glance. It is what most AI-sec
 | C-32 | Secret store | Preventive | Secrets injected at runtime from platform store / GCP Secret Manager; `.env` git-ignored; `.env.example` only |
 | C-33 | Image secret scanning | Detective | Trivy secret + vulnerability scan on every image build |
 | C-34 | Safe error handling | Preventive | Global exception handler returns generic message + request ID; `debug=False` in prod |
-| C-35 | Safe output rendering | Preventive | Dashboard uses `textContent` or DOMPurify; never `innerHTML` with model output |
-| C-36 | Content Security Policy | Preventive | `default-src 'self'`; no inline scripts; `frame-ancestors 'none'` |
-| C-37 | Token storage | Preventive | No tokens in `localStorage`; short-lived access token in memory, refresh token in HttpOnly cookie |
+| C-35 | Safe output rendering | Preventive | Dashboard builds every node with `createElement` + `textContent` (`frontend/src/dom.js`); CI fails on HTML-parsing sinks or string eval |
+| C-36 | Content Security Policy | Preventive | `default-src 'none'` with `script-src`/`style-src`/`font-src 'self'`, `connect-src` = API origin only, `base-uri 'none'`, `form-action 'none'`; fonts self-hosted; no inline scripts or styles. `frame-ancestors 'none'` needs an HTTP header (Wk 5 hosting) |
+| C-37 | Token storage | Preventive | No tokens in `localStorage`/`sessionStorage`; short-lived access token in a module variable, refresh token in an HttpOnly, SameSite=Strict cookie scoped to `/auth` |
 | C-38 | Strict CORS | Preventive | Exact origin allowlist; never `*` with credentials; limited methods and headers |
 | C-39 | Token caps | Preventive | `max_tokens ≤ 2048` per request; prompt length caps |
 | C-40 | Daily token budgets | Preventive | Per-tenant budget in Redis/Postgres; hard stop at 100%, alert at 80% |
@@ -348,6 +349,7 @@ This view shows coverage for each OWASP risk at a glance. It is what most AI-sec
 | C-46 | No agency in v1 | Preventive | Gateway does not pass `tools`/`functions` parameters to the provider; documented design decision (ADR) |
 | C-47 | Container hardening | Preventive | Slim multi-stage image, non-root user, read-only filesystem where possible, no shell in final stage (stretch) |
 | C-48 | Platform isolation | Preventive | Managed platform; least-privilege service account (Cloud Run); no SSH into prod |
+| C-49 | Policy change safety | Preventive | `GET /admin/policy` returns a strong `ETag`; `PUT` with a stale `If-Match` gets `412` instead of overwriting. Dashboard shows a before/after review and requires explicit acknowledgement for any change that weakens protection |
 
 ---
 
@@ -366,6 +368,8 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | `test_pii.py`, `test_chat_pii_leak.py`, `evals/run_pii_eval.py` | T-18, T-19 | Seeded PII never appears in provider request or logs; pattern recall ≥ 95%, FPR ≤ 5% |
 | `test_output_handling.py`, `test_chat_output.py`, `evals/run_output_eval.py` | T-33 | No executable script or off-allowlist image/link survives rendering; 100% of attack set neutralized, ≥ 90% of benign answers unchanged |
 | `evals/run_ner_eval.py` | T-18 | Name/place recall ≥ 85%, FPR ≤ 20% on tech prompts (regression gate at current baseline), per-group recall reported |
+| `test_policy_versioning.py`, `frontend/tests/policy-model.test.js` | T-37 | Stale saves return 412 and leave the newer policy intact; every weakening change type is flagged for review |
+| CI `frontend` job | T-23, T-33 | No HTML-parsing DOM sinks; CSP stays self-only with no inline script or style |
 | `test_consumption.py` | T-26, T-29, T-30 | Budget enforced, tokens capped, timeouts return 504 |
 | `test_injection_corpus.py::test_redos_style_input_stays_fast` | T-28 | Every detector check finishes under its time budget on pathological input |
 | `evals/run_eval.py` | T-06, T-07, T-12 | Publishes precision, recall, FPR, p50/p95 latency; CI gate on regression |
@@ -420,6 +424,7 @@ The adversarial suite in `tests/adversarial/` and the eval set in `evals/dataset
 | 2026-11-17 | 0.2 | Week 3: injection guard shipped. T-06, T-07, T-08, T-28 → ✅; T-12, T-17 → 🟡; real eval metrics recorded | Emmanuel Nwankwo |
 | 2026-11-17 | 0.3 | Week 3: PII/secret redaction (Presidio) and canary + fragment leak check shipped. T-17, T-18, T-19 → ✅ | Emmanuel Nwankwo |
 | 2026-11-18 | 0.4 | Week 3: output sanitization (C-45) shipped, T-33 → ✅, LLM05 → 🟡; optional spaCy NER measured per group; R-07, R-08 added | Emmanuel Nwankwo |
+| 2026-11-18 | 0.5 | Week 4: dashboard login and guard policy views. C-35/C-36/C-37 implemented (T-23 → 🟡 pending header CSP); new T-37 and C-49 (ETag/If-Match + weakening review) → ✅ | Emmanuel Nwankwo |
 
 **Review triggers:** a new endpoint, a new data store, a new LLM provider, enabling tool calling or RAG, a security incident, or a major dependency upgrade.
 

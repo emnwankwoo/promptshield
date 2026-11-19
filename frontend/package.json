@@ -1,0 +1,9 @@
+{
+  "name": "promptshield-dashboard",
+  "private": true,
+  "type": "module",
+  "description": "No-build vanilla JS dashboard. Tests: node --test tests/*.test.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

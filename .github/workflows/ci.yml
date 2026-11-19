@@ -97,3 +97,36 @@ jobs:
           name: eval-report
           path: evals/reports/
           retention-days: 14
+
+  frontend:
+    name: Dashboard tests and DOM-sink check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Uses the runner's preinstalled Node (20+); no extra action or npm install,
+      # so the dashboard has zero third-party JS dependencies to vet.
+      - name: Policy logic unit tests
+        run: node --test tests/*.test.js
+      - name: Forbid HTML-parsing DOM sinks (threat model C-35)
+        run: |
+          if grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(' src; then
+            echo "::error::Build DOM with dom.js (createElement + textContent), not HTML strings."
+            exit 1
+          fi
+      - name: CSP has no inline or remote allowances
+        run: |
+          csp=$(grep -o 'content="default-src[^"]*"' index.html)
+          echo "$csp"
+          if echo "$csp" | grep -qE "unsafe-inline|unsafe-eval|https?://[^l]"; then
+            echo "::error::CSP must stay self-only (localhost API excepted)."
+            exit 1
+          fi
+          if grep -rnE '<script>|<style>| style="' index.html; then
+            echo "::error::No inline scripts or styles."
+            exit 1
+          fi

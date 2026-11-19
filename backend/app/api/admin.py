@@ -1,9 +1,12 @@
 """Tenant administration. Every query is scoped to ``principal.tenant_id`` (T-20, C-14)."""
 
+import hashlib
+import json
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
@@ -97,16 +100,42 @@ def list_audit(
     return list(db.scalars(stmt.order_by(AuditEvent.created_at.desc()).limit(limit)))
 
 
+def _etag(policy: GuardPolicy) -> str:
+    """Strong ETag: a hash of the canonical policy JSON. Same policy, same tag."""
+    data = json.dumps(policy.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    return '"' + hashlib.sha256(data.encode()).hexdigest()[:32] + '"'
+
+
 @router.get("/policy", response_model=GuardPolicy)
-def read_policy(principal: CanReadPolicy, db: DB) -> GuardPolicy:
-    return get_policy(db, principal.tenant_id)
+def read_policy(principal: CanReadPolicy, db: DB, response: Response) -> GuardPolicy:
+    policy = get_policy(db, principal.tenant_id)
+    response.headers["ETag"] = _etag(policy)
+    response.headers["Cache-Control"] = "no-store"
+    return policy
 
 
 @router.put("/policy", response_model=GuardPolicy)
 def update_policy(
-    body: GuardPolicy, request: Request, principal: CanWritePolicy, db: DB
-) -> GuardPolicy:
+    body: GuardPolicy,
+    request: Request,
+    response: Response,
+    principal: CanWritePolicy,
+    db: DB,
+    if_match: Annotated[str | None, Header()] = None,
+) -> GuardPolicy | JSONResponse:
     before = get_policy(db, principal.tenant_id)
+    # Optimistic concurrency: PUT replaces the whole policy, so without this check a
+    # second admin saving an older copy would silently undo the first admin's change.
+    # The dashboard always sends If-Match; API scripts may omit it.
+    if if_match is not None and if_match.strip() != _etag(before):
+        return JSONResponse(
+            status_code=status.HTTP_412_PRECONDITION_FAILED,
+            headers={"ETag": _etag(before)},
+            content={
+                "detail": "Policy changed since you loaded it. Reload and try again.",
+                "code": "policy_conflict",
+            },
+        )
     set_policy(db, principal.tenant_id, body, updated_by=principal.user_id)
     # Weakening a guard is a high-value attacker goal, so every change is audited
     # with both versions (threat model T-28, C-16).
@@ -119,4 +148,5 @@ def update_policy(
         tenant_id=principal.tenant_id,
         detail={"before": before.model_dump(mode="json"), "after": body.model_dump(mode="json")},
     )
+    response.headers["ETag"] = _etag(body)
     return body
