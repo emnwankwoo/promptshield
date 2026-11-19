@@ -710,7 +710,10 @@ export function renderPolicy(container, me) {
   });
 
   load();
-  return { hasUnsaved: () => state.loaded && canWrite && diffPolicy(state.server, state.draft).length > 0 };
+  return {
+    hasUnsaved: () => state.loaded && canWrite && diffPolicy(state.server, state.draft).length > 0,
+    destroy: () => document.body.classList.remove("has-savebar"),
+  };
 }
 
 function clamp(n) {

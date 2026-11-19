@@ -24,7 +24,7 @@
 | PII and secret redaction (Presidio), canary + fragment leak check | ✅ Done |
 | Output sanitization (HTML/script, markdown images and links), optional name/place model | ✅ Done (193 tests total) |
 | Dashboard: sign-in, guard policy editor (role-aware, weakening review, conflict-safe saves) | ✅ Done (198 backend + 8 dashboard tests) |
-| Dashboard: traffic feed and charts | ⏳ Week 4 |
+| Dashboard: traffic feed and charts (live feed, KPIs, timeline, risk histogram, prompt-free by design) | ✅ Done (214 backend + 16 dashboard tests) |
 | Container hardening and live deployment | ⏳ Week 5 |
 
 ## Security controls implemented so far
@@ -202,6 +202,8 @@ The full matrix is enforced by `tests/integration/test_rbac.py::test_role_matrix
 | POST | `/admin/users` | `users:write` | Create a user in your tenant |
 | POST | `/admin/users/{id}/deactivate` | `users:write` | Deactivate a user and revoke their sessions |
 | GET | `/admin/audit` | `audit:read` | Recent security events for your tenant |
+| GET | `/admin/traffic/summary?window=24h\|7d` | `audit:read` | KPIs, time buckets, block reasons, top techniques and PII types, risk histogram, latency |
+| GET | `/admin/traffic/requests?status=&limit=&cursor=` | `audit:read` | Newest requests first, one row per request (scores, signals, hashes; never prompt text) |
 | GET | `/admin/policy` | `policy:read` | Your tenant's guard policy |
 | PUT | `/admin/policy` | `policy:write` | Change mode, thresholds, PII settings, domain allowlists (audited) |
 | POST | `/v1/chat` | `chat:invoke` | LLM gateway: injection guard → PII redaction → model → leak check → output PII mask → restore → sanitize |

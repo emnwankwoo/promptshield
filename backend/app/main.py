@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import admin, auth, chat
+from app.api import admin, auth, chat, traffic
 from app.config import get_settings
 from app.db.models import Base
 from app.db.session import engine
@@ -69,6 +69,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(admin.router)
     app.include_router(chat.router)
+    app.include_router(traffic.router)
     return app
 
 
